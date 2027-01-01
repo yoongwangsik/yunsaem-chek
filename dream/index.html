@@ -2582,7 +2582,7 @@
     const snapCard = document.createElement('div');
     snapCard.className = 'card';
     snapCard.style.cssText = 'margin:6px 0 0;border:1.5px solid #f59e0b;padding:12px;';
-    const todayStr = new Date(Date.now() + (9 * 60 + new Date().getTimezoneOffset()) * 60000).toISOString().slice(0, 10);
+    const todayStr = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
     snapCard.innerHTML =
       `<h2 style="margin:0 0 6px;font-size:15.5px;color:#fcd34d;">🗂 과거 기록 보관함 (스냅샷)</h2>` +
       `<p class="hint" style="margin:0 0 8px;">지금 상태를 저장해 두면 나중에 지난달·작년과 진행률(%)·계획을 바로 비교할 수 있어요!</p>` +
@@ -2590,7 +2590,12 @@
       `<input type="text" id="snapLabelInp" value="${todayStr} 기록" placeholder="예: 2027년 1월 마감" style="flex:1;min-height:38px;font-size:13.5px;font-weight:700;margin:0;">` +
       `<button type="button" class="btn-primary" id="saveSnapBtn" style="min-height:38px;padding:0 12px;font-size:13px;white-space:nowrap;flex-shrink:0;margin:0;">📸 저장</button>` +
       `</div>` +
-      `<div id="snapListWrap" style="display:flex;flex-direction:column;gap:8px;"></div>`;
+      `<div id="snapListWrap" style="display:flex;flex-direction:column;gap:8px;"></div>` +
+      `<div style="margin-top:10px;padding-top:10px;border-top:1px dashed #475569;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">` +
+      `<button type="button" id="b3pBackupExportBtn" style="flex:1;min-height:36px;border-radius:8px;border:1.5px solid #10b981;background:#064e3b;color:#d1fae5;font-size:12.5px;font-weight:800;cursor:pointer;">📥 백업 저장(.json)</button>` +
+      `<label style="flex:1;min-height:36px;border-radius:8px;border:1.5px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;">📤 백업 불러오기<input type="file" id="b3pBackupImportInp" accept=".json,application/json" style="display:none;"></label>` +
+      `<div id="b3pBackupMsg" style="width:100%;font-size:12px;color:#fcd34d;font-weight:700;display:none;"></div>` +
+      `</div>`;
     wrap.appendChild(snapCard);
 
     const SNAP_KEY = 'b3p_snapshots_v1';
@@ -2705,6 +2710,74 @@
       });
     }
     renderSnapList();
+
+    // --- 📥 백업 파일 저장 / 📤 불러오기 + 자동 백업 상태 (b3p_*) ---
+    const expBtn = snapCard.querySelector('#b3pBackupExportBtn');
+    const impInp = snapCard.querySelector('#b3pBackupImportInp');
+    const bkMsg = snapCard.querySelector('#b3pBackupMsg');
+    function showBkMsg(t, col) {
+      if (!bkMsg) return;
+      bkMsg.textContent = t;
+      bkMsg.style.color = col || '#fcd34d';
+      bkMsg.style.display = 'block';
+    }
+    try {
+      const autoMeta = JSON.parse(localStorage.getItem('b3p_auto_bk_meta') || 'null');
+      const nowIso = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' ');
+      const curData = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('b3p_') && k !== 'b3p_auto_bk_v1' && k !== 'b3p_auto_bk_meta') curData[k] = localStorage.getItem(k);
+      }
+      if (!autoMeta || autoMeta.day !== todayStr) {
+        localStorage.setItem('b3p_auto_bk_v1', JSON.stringify(curData));
+        localStorage.setItem('b3p_auto_bk_meta', JSON.stringify({ day: todayStr, time: nowIso, count: Object.keys(curData).length }));
+        showBkMsg(`✓ 자동 백업 완료 (${nowIso} · ${Object.keys(curData).length}개 항목)`, '#93c5fd');
+      } else {
+        showBkMsg(`자동 백업 유지 중 (${autoMeta.time} · ${autoMeta.count}개 항목)`, '#93c5fd');
+      }
+    } catch(e) {}
+    if (expBtn) {
+      expBtn.addEventListener('click', () => {
+        const data = {};
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('b3p_')) data[k] = localStorage.getItem(k);
+          }
+        } catch(e) {}
+        const blob = new Blob([JSON.stringify({ app: 'yunsaem-dream', savedAt: new Date().toISOString(), data }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `윤샘나의꿈_백업_${todayStr}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        showBkMsg(`✓ 백업 파일 저장 완료 (${Object.keys(data).length}개 항목)! 카톡 나에게 보내기·드라이브에 보관하세요.`, '#6ee7b7');
+      });
+    }
+    if (impInp) {
+      impInp.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          try {
+            const parsed = JSON.parse(String(rd.result || '{}'));
+            const obj = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+            let n = 0;
+            Object.keys(obj).forEach(k => {
+              if (k.startsWith('b3p_')) { localStorage.setItem(k, String(obj[k])); n++; }
+            });
+            showBkMsg(`✓ ${n}개 항목 복구 완료! 화면을 새로고침합니다.`, '#6ee7b7');
+            setTimeout(() => location.reload(), 900);
+          } catch(err) {
+            showBkMsg('백업 파일 형식을 확인해 주세요 (.json 파일).', '#fca5a5');
+          }
+        };
+        rd.readAsText(file, 'utf-8');
+        impInp.value = '';
+      });
+    }
   }
   document.querySelectorAll('.tab-btn[data-tab="overview"]').forEach(btn => {
     btn.addEventListener('click', () => setTimeout(renderOverviewDashboard, 20));

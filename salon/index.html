@@ -463,6 +463,21 @@
         <div class="kpi"><div class="k-num" id="cmTotNet" style="font-size:15.5px;color:#34d399;">0원</div><div class="k-lbl">매장 순수익</div></div>
       </div>
     </div>
+
+    <div class="card" style="border:1.5px solid #f59e0b;margin-top:10px;">
+      <h2 style="margin:0 0 6px;font-size:15.5px;color:#fcd34d;">🗂 과거 기록 보관함 (예약·매출·재고)</h2>
+      <p class="hint" style="margin:0 0 8px;">지금까지의 예약 건수·매출·선생님 정산·재고 상태를 날짜별로 저장하고 언제든 비교해 보세요!</p>
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <input type="text" id="hsSnapLbl" placeholder="예: 2027년 1월 마감" style="flex:1;min-height:38px;font-size:13.5px;font-weight:700;margin:0;">
+        <button type="button" class="btn-primary" id="hsSnapSaveBtn" style="min-height:38px;padding:0 12px;font-size:13px;white-space:nowrap;flex-shrink:0;width:auto;margin:0;">📸 저장</button>
+      </div>
+      <div id="hsSnapList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #475569;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <button type="button" id="hsBackupExportBtn" style="flex:1;min-height:36px;border-radius:8px;border:1.5px solid #10b981;background:#064e3b;color:#d1fae5;font-size:12.5px;font-weight:800;cursor:pointer;">📥 백업 저장(.json)</button>
+        <label style="flex:1;min-height:36px;border-radius:8px;border:1.5px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;">📤 백업 불러오기<input type="file" id="hsBackupImportInp" accept=".json,application/json" style="display:none;"></label>
+        <div id="hsBackupMsg" style="width:100%;font-size:12px;color:#fcd34d;font-weight:700;display:none;"></div>
+      </div>
+    </div>
   </section>
 
   <!-- 6. 재고관리 -->
@@ -1422,6 +1437,168 @@
         try { localStorage.setItem('hs_zoom', String(Number(z.toFixed(2)))); } catch(e) {}
       }
     }, { passive: true });
+  })();
+  // --- 🗂 과거 기록 보관함 (예약·매출·재고 스냅샷) ---
+  (function initSalonSnapshots() {
+    const saveBtn = document.getElementById('hsSnapSaveBtn');
+    const lblInp = document.getElementById('hsSnapLbl');
+    const listEl = document.getElementById('hsSnapList');
+    if (!saveBtn || !listEl) return;
+    const todayStr = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+    if (lblInp && !lblInp.value) lblInp.value = todayStr + ' 정산';
+    const KEY = 'hs_snapshots_v1';
+    function loadSnaps() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch(e) { return []; }
+    }
+    function saveSnaps(arr) {
+      try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch(e) {}
+    }
+    function renderSnaps() {
+      const snaps = loadSnaps();
+      if (!snaps.length) {
+        listEl.innerHTML = '<div style="font-size:12.5px;color:var(--muted);">아직 저장된 과거 기록이 없어요. 위 <b>📸 저장</b> 버튼을 눌러 첫 정산 기록을 남겨 보세요!</div>';
+        return;
+      }
+      listEl.innerHTML = '';
+      snaps.forEach((sp, idx) => {
+        const box = document.createElement('div');
+        box.style.cssText = 'background:#0b1220;border:1px solid #334155;border-radius:10px;padding:9px 10px;';
+        const hdr = document.createElement('div');
+        hdr.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;';
+        hdr.innerHTML =
+          `<div style="flex:1;min-width:140px;">` +
+          `<div style="font-size:14px;font-weight:900;color:#f8fafc;">${sp.label}</div>` +
+          `<div style="font-size:11.5px;color:#94a3b8;">${sp.date} · 예약 ${sp.bkCount}건 · 완료 ${sp.doneCount}건 · 재고 ${sp.invCount}종</div>` +
+          `</div>`;
+        const viewBtn = document.createElement('button');
+        viewBtn.type = 'button';
+        viewBtn.style.cssText = 'min-height:30px;padding:3px 10px;border-radius:6px;border:1px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-size:12px;font-weight:800;cursor:pointer;';
+        viewBtn.textContent = '보기';
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.style.cssText = 'min-height:30px;padding:3px 9px;border-radius:6px;border:1px solid #ef4444;background:#7f1d1d;color:#fee2e2;font-size:12px;font-weight:800;cursor:pointer;';
+        delBtn.textContent = '삭제';
+        const detail = document.createElement('div');
+        detail.style.cssText = 'display:none;margin-top:8px;padding-top:8px;border-top:1px dashed #334155;font-size:12.5px;color:#cbd5e1;line-height:1.5;';
+        detail.innerHTML =
+          `• <b>전체 예약:</b> ${sp.bkCount}건 (확정 ${sp.confCount} · 완료 ${sp.doneCount} · 노쇼/취소 ${sp.noshowCount})<br>` +
+          `• <b>총 매출(시술가 합):</b> ${Number(sp.totalSales || 0).toLocaleString()}원<br>` +
+          `• <b>재고:</b> 전체 ${sp.invCount}종 (발주 필요 ${sp.invLowCount}종)`;
+        viewBtn.addEventListener('click', () => {
+          const open = detail.style.display === 'none';
+          detail.style.display = open ? 'block' : 'none';
+          viewBtn.textContent = open ? '닫기' : '보기';
+        });
+        delBtn.addEventListener('click', () => {
+          const cur = loadSnaps();
+          cur.splice(idx, 1);
+          saveSnaps(cur);
+          renderSnaps();
+        });
+        hdr.appendChild(viewBtn);
+        hdr.appendChild(delBtn);
+        box.appendChild(hdr);
+        box.appendChild(detail);
+        listEl.appendChild(box);
+      });
+    }
+    saveBtn.addEventListener('click', () => {
+      const bks = loadJson('hs_bookings_v1', []);
+      const inv = loadJson('hs_inventory_v1', []);
+      const confCount = bks.filter(x => x.status === '확정').length;
+      const doneCount = bks.filter(x => x.status === '완료').length;
+      const noshowCount = bks.filter(x => x.status === '노쇼' || x.status === '취소').length;
+      const totalSales = bks.filter(x => x.status === '확정' || x.status === '완료').reduce((s, x) => s + Number(x.price || 0), 0);
+      const invLowCount = inv.filter(x => Number(x.qty) <= Number(x.min)).length;
+      const snap = {
+        id: 'hsp' + Date.now(),
+        date: todayStr,
+        label: (lblInp && lblInp.value.trim()) ? lblInp.value.trim() : `${todayStr} 정산`,
+        bkCount: bks.length,
+        confCount, doneCount, noshowCount,
+        totalSales,
+        invCount: inv.length,
+        invLowCount
+      };
+      const cur = loadSnaps();
+      cur.unshift(snap);
+      saveSnaps(cur);
+      renderSnaps();
+      saveBtn.textContent = '✓ 저장됨!';
+      setTimeout(() => { saveBtn.textContent = '📸 저장'; }, 1200);
+    });
+    renderSnaps();
+
+    // --- 📥 백업 파일 저장 / 📤 불러오기 + 자동 백업 상태 (hs_*) ---
+    const expBtn = document.getElementById('hsBackupExportBtn');
+    const impInp = document.getElementById('hsBackupImportInp');
+    const bkMsg = document.getElementById('hsBackupMsg');
+    function showHsBkMsg(t, col) {
+      if (!bkMsg) return;
+      bkMsg.textContent = t;
+      bkMsg.style.color = col || '#fcd34d';
+      bkMsg.style.display = 'block';
+    }
+    try {
+      const autoMeta = JSON.parse(localStorage.getItem('hs_auto_bk_meta') || 'null');
+      const nowIso = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' ');
+      const curData = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('hs_') && k !== 'hs_auto_bk_v1' && k !== 'hs_auto_bk_meta') curData[k] = localStorage.getItem(k);
+      }
+      if (!autoMeta || autoMeta.day !== todayStr) {
+        localStorage.setItem('hs_auto_bk_v1', JSON.stringify(curData));
+        localStorage.setItem('hs_auto_bk_meta', JSON.stringify({ day: todayStr, time: nowIso, count: Object.keys(curData).length }));
+        showHsBkMsg(`✓ 자동 백업 완료 (${nowIso} · ${Object.keys(curData).length}개 항목)`, '#93c5fd');
+      } else {
+        showHsBkMsg(`자동 백업 유지 중 (${autoMeta.time} · ${autoMeta.count}개 항목)`, '#93c5fd');
+      }
+    } catch(e) {}
+    if (expBtn) {
+      expBtn.addEventListener('click', () => {
+        const data = {};
+        try {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('hs_')) data[k] = localStorage.getItem(k);
+          }
+        } catch(e) {}
+        const blob = new Blob([JSON.stringify({ app: 'hair-salon', savedAt: new Date().toISOString(), data }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `헤어살롱_백업_${todayStr}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        showHsBkMsg(`✓ 백업 파일 저장 완료 (${Object.keys(data).length}개 항목)! 카톡 나에게 보내기·드라이브에 보관하세요.`, '#6ee7b7');
+      });
+    }
+    if (impInp) {
+      impInp.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          try {
+            const parsed = JSON.parse(String(rd.result || '{}'));
+            const obj = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
+            let n = 0;
+            Object.keys(obj).forEach(k => {
+              if (k.startsWith('hs_')) { localStorage.setItem(k, String(obj[k])); n++; }
+            });
+            showHsBkMsg(`✓ ${n}개 항목 복구 완료! 화면을 새로고침합니다.`, '#6ee7b7');
+            setTimeout(() => location.reload(), 900);
+          } catch(err) {
+            showHsBkMsg('백업 파일 형식을 확인해 주세요 (.json 파일).', '#fca5a5');
+          }
+        };
+        rd.readAsText(file, 'utf-8');
+        impInp.value = '';
+      });
+    }
   })();
 })();
 </script>
