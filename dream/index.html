@@ -158,6 +158,12 @@
   }
   td.slot[class*="slot-"] { color: #0f172a; }
   td.slot.slot-sel { outline: 2.5px solid #fde047; outline-offset: -2px; }
+  th.wk-today { background: #f59e0b !important; color: #0f172a !important; font-weight: 900 !important; }
+  .daily-jump-btn {
+    width: 100%; min-height: 36px; margin-bottom: 8px; border-radius: 8px;
+    border: 1.5px solid #38bdf8; background: #0c4a6e; color: #e0f2fe;
+    font-size: 13px; font-weight: 800; cursor: pointer;
+  }
   .tab-btn.active {
     background: var(--accent); color: #022c22; border-color: #6ee7b7;
   }
@@ -617,6 +623,7 @@
         <button type="button" class="daily-mode-btn" data-mode="rest">휴무·충전</button>
       </div>
       <div class="daily-sum" id="dailySummary">이 날 기록: △ 실행중 0 · ✓ 완성 0</div>
+      <button type="button" class="daily-jump-btn" id="dailyJumpWkBtn">📊 주간5색에서 이 요일 칸 바로 보기</button>
 
       <label class="fld" style="margin-top:4px;">오늘의 핵심 3가지 (꼭 끝낼 일)</label>
       <div id="dailyTop3Wrap"></div>
@@ -1086,7 +1093,20 @@
     purple: ['보라', 'var(--purple)']
   };
   const wkTable = document.getElementById('weekTable');
-  let headHtml = '<thead><tr><th>시간</th>' + days.map(d => `<th>${d}</th>`).join('') + '</tr></thead><tbody>';
+  // Highlight today's weekday column (KST) in 주간5색
+  const _nowKst = new Date(Date.now() + (9 * 60 + new Date().getTimezoneOffset()) * 60000);
+  const todayWkDi = (_nowKst.getDay() + 6) % 7; // 0=월..6=일
+  window.__jumpToWkDay = function(di) {
+    openTab('weekly');
+    selectWkCell(di, 7);
+    setTimeout(() => {
+      const th = document.querySelector(`#weekTable thead th[data-di="${di}"]`);
+      if (th && th.scrollIntoView) th.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }, 60);
+  };
+  let headHtml = '<thead><tr><th>시간</th>' + days.map((d, di) =>
+    `<th data-di="${di}" class="${di === todayWkDi ? 'wk-today' : ''}">${di === todayWkDi ? d + '★' : d}</th>`
+  ).join('') + '</tr></thead><tbody>';
   hours.forEach(h => {
     headHtml += `<tr><td class="hr">${String(h).padStart(2,'0')}:00</td>`;
     days.forEach((_, di) => {
@@ -1186,8 +1206,16 @@
       flashSaved();
     });
   });
-  selectWkCell(0, 6);
+  selectWkCell(todayWkDi, 7);
   renderColorSummary();
+  document.querySelectorAll('.tab-btn[data-tab="weekly"]').forEach(b => {
+    b.addEventListener('click', () => {
+      setTimeout(() => {
+        const th = document.querySelector(`#weekTable thead th[data-di="${selWkDi}"]`);
+        if (th && th.scrollIntoView) th.scrollIntoView({ inline: 'center', block: 'nearest' });
+      }, 60);
+    });
+  });
 
   // Education & License dynamic records (each row has its own id stored in b3p_edu_ids)
   const eduList = document.getElementById('eduList');
@@ -1547,6 +1575,8 @@
       if (sumEl) {
         const di = dateToDayIdx(curDate);
         sumEl.textContent = `🔄 주간5색 양방향 연동 (${DAY_NAMES[di]}요일) · △ 실행중 ${tri} · ✓ 완성 ${chk}`;
+        const jmp = document.getElementById('dailyJumpWkBtn');
+        if (jmp) jmp.textContent = `📊 주간5색에서 ${DAY_NAMES[di]}요일 칸 바로 보기`;
       }
     }
 
@@ -1785,6 +1815,12 @@
       flashSaved();
     });
 
+    const dailyJumpWkBtn = document.getElementById('dailyJumpWkBtn');
+    if (dailyJumpWkBtn) {
+      dailyJumpWkBtn.addEventListener('click', () => {
+        if (window.__jumpToWkDay) window.__jumpToWkDay(dateToDayIdx(curDate));
+      });
+    }
     renderDay();
   })();
 
