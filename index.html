@@ -379,7 +379,7 @@
     <div class="btn-row" style="margin-top:0;flex-direction:column;gap:8px;">
       <button type="button" class="btn" id="makeKakaoCodeBtn" style="width:100%;background:#facc15;color:#111214;border:none;font-weight:800;">💬 카톡 전송용 결과 코드 만들기 (복사)</button>
       <textarea id="kakaoResultCodeBox" class="input hidden" readonly rows="3" style="width:100%;font-size:11.5px;padding:8px 10px;line-height:1.4;user-select:text;-webkit-user-select:text;" placeholder="여기에 생성된 결과 코드를 길게 눌러 복사한 뒤 카톡방에 붙여넣으세요."></textarea>
-      <a class="btn" id="downloadSummaryBtn" download="건강체크리스트.zip" href="#" style="width:100%;">저장하고 전달하기 (.zip)</a>
+      <a class="btn" id="downloadSummaryBtn" download="윤샘내몸체크_고객결과.zip" href="#" style="width:100%;">📦 사업자에게 결과 압축파일 보내기 (.zip)</a>
     </div>
     <div class="btn-row">
       <button type="button" class="chip-btn" id="resetAllBtn" style="width:100%;min-height:42px;">새로 작성하기 (초기화)</button>
@@ -854,15 +854,17 @@
       ["data.json", jsonStr],
       ["요약.txt", summaryText]
     ]);
+    const todayTag = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+    const zipName = `윤샘내몸체크_고객결과_${name}_${todayTag}.zip`;
     const oldUrl = lastZipUrl;
     lastZipUrl = URL.createObjectURL(zipBlob);
     const dlBtn = document.getElementById("downloadSummaryBtn");
     if (dlBtn) {
       dlBtn.href = lastZipUrl;
-      dlBtn.download = `건강체크리스트_${name}.zip`;
+      dlBtn.download = zipName;
     }
     if (oldUrl) setTimeout(() => URL.revokeObjectURL(oldUrl), 2000);
-    return { payload, zipBlob, fileName: `건강체크리스트_${name}.zip` };
+    return { payload, zipBlob, fileName: zipName };
   }
   prepareDownloadLink();
   document.getElementById("downloadSummaryBtn").addEventListener("click", async (e) => {
@@ -873,10 +875,10 @@
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           e.preventDefault();
           await navigator.share({
-            title: `${payload.name || "고객"} 윤샘내몸체크`,
+            title: `${payload.name || "고객"}님 윤샘내몸체크 결과 제출`,
             files: [file]
           });
-          showToast("압축파일(.zip) 전달 창을 열었어요!");
+          showToast("사업자 전송용 결과 압축파일(.zip) 창을 열었어요!");
           return;
         }
       } catch (err) {
