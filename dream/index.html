@@ -2487,83 +2487,96 @@
     if (!wrap) return;
     wrap.innerHTML = '';
 
-    let wait = 0, run = 0, done = 0;
-    document.querySelectorAll('.st-toggle').forEach(b => {
-      if (b.classList.contains('st-run')) run++;
-      else if (b.classList.contains('st-done')) done++;
-      else wait++;
-    });
-    document.querySelectorAll('.chk-tri-group').forEach(g => {
-      const st = g.dataset.st || '';
-      if (st === 'run') run++;
-      else if (st === 'done') done++;
-      else wait++;
-    });
-    const total = wait + run + done;
-    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    function countPanelStats(panelId) {
+      const p = document.getElementById(panelId);
+      if (!p) return { wait: 0, run: 0, done: 0, total: 0, pct: 0 };
+      let wait = 0, run = 0, done = 0;
+      p.querySelectorAll('.st-toggle').forEach(b => {
+        if (b.classList.contains('st-run')) run++;
+        else if (b.classList.contains('st-done')) done++;
+        else wait++;
+      });
+      p.querySelectorAll('.chk-tri-group').forEach(g => {
+        const st = g.dataset.st || '';
+        if (st === 'run') run++;
+        else if (st === 'done') done++;
+        else wait++;
+      });
+      const total = wait + run + done;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      return { wait, run, done, total, pct };
+    }
 
-    function addOvCard(title, bodyHtml, tabId, borderCol) {
+    function progressHtml(st) {
+      return (
+        `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px;">` +
+        `<span class="qstat-wait" style="font-size:11.5px;">○ 대기 ${st.wait}</span>` +
+        `<span class="qstat-tri" style="font-size:11.5px;">△ 실행중 ${st.run}</span>` +
+        `<span class="qstat-chk" style="font-size:11.5px;">✓ 완성 ${st.done}</span>` +
+        `<span style="margin-left:auto;font-size:13px;font-weight:900;color:#34d399;">${st.pct}%</span></div>` +
+        `<div style="background:#0f172a;border-radius:99px;height:8px;overflow:hidden;margin-bottom:6px;">` +
+        `<div style="width:${st.pct}%;background:#10b981;height:100%;transition:width .2s;"></div></div>`
+      );
+    }
+
+    function addOvCard(title, st, bodyHtml, tabId, borderCol) {
       const card = document.createElement('div');
       card.className = 'card';
-      card.style.cssText = `margin:0;cursor:pointer;border:1.5px solid ${borderCol || '#334155'};`;
+      card.style.cssText = `margin:0;cursor:${tabId ? 'pointer' : 'default'};border:1.5px solid ${borderCol || '#334155'};padding:10px 12px;`;
       card.innerHTML =
-        `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">` +
+        `<div style="display:flex;justify-content:space-between;align-items:center;">` +
         `<h2 style="margin:0;font-size:15.5px;">${title}</h2>` +
         (tabId ? `<span style="font-size:12px;color:#7dd3fc;font-weight:800;">열기 ▸</span>` : '') +
-        `</div><div style="font-size:13.5px;color:#e2e8f0;line-height:1.5;">${bodyHtml}</div>`;
+        `</div>` +
+        (st ? progressHtml(st) : '') +
+        (bodyHtml ? `<div style="font-size:13px;color:#e2e8f0;line-height:1.45;">${bodyHtml}</div>` : '');
       if (tabId) card.addEventListener('click', () => openTab(tabId));
       wrap.appendChild(card);
     }
 
+    // Overall total across all 8 tabs
+    const allSt = countPanelStats('panel-mission');
+    ['panel-five','panel-year2027','panel-w12','panel-month','panel-weekly','panel-edu','panel-reading'].forEach(pid => {
+      const s = countPanelStats(pid);
+      allSt.wait += s.wait; allSt.run += s.run; allSt.done += s.done; allSt.total += s.total;
+    });
+    allSt.pct = allSt.total > 0 ? Math.round((allSt.done / allSt.total) * 100) : 0;
+
     addOvCard(
-      '📊 전체 실행 진행률',
-      `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">` +
-      `<span class="qstat-wait">○ 대기 ${wait}</span>` +
-      `<span class="qstat-tri">△ 실행중 ${run}</span>` +
-      `<span class="qstat-chk">✓ 완성 ${done}</span></div>` +
-      `<div style="background:#0f172a;border-radius:99px;height:10px;overflow:hidden;">` +
-      `<div style="width:${pct}%;background:#10b981;height:100%;"></div></div>` +
-      `<div style="font-size:12px;color:#94a3b8;margin-top:4px;">전체 ${total}개 항목 중 <b>${pct}%</b> 완성</div>`,
+      '📊 전체 메뉴 진행률',
+      allSt,
+      `전체 ${allSt.total}개 항목 중 <b>${allSt.done}개 완성 (${allSt.pct}%)</b>`,
       '',
       '#10b981'
     );
 
-    const mission = getValOrSample('b3p_m_final') || '아직 작성 전이에요';
-    addOvCard('🧭 사명·꿈 (나의 한 줄 사명)', `<b>${mission}</b>`, 'mission', '#38bdf8');
+    // 1. 사명·꿈
+    addOvCard('🧭 1. 사명·꿈', countPanelStats('panel-mission'), `<b>${getValOrSample('b3p_m_final') || '작성 전'}</b>`, 'mission', '#38bdf8');
 
-    const y2031 = getValOrSample('b3p_5y_biz_2031') || '미입력';
-    const y2027 = getValOrSample('b3p_5y_biz_2027') || '미입력';
-    addOvCard(
-      '🗓 5개년 · 2027년 핵심',
-      `• <b>2031 비전:</b> ${y2031}<br>• <b>2027 목표:</b> ${y2027}`,
-      'five'
-    );
+    // 2. 5개년
+    addOvCard('🗓 2. 5개년 (2027~2031)', countPanelStats('panel-five'), `• 2031: ${getValOrSample('b3p_5y_biz_2031') || '미입력'}<br>• 2027: ${getValOrSample('b3p_5y_biz_2027') || '미입력'}`, 'five');
 
+    // 3. 2027년
+    addOvCard('🎯 3. 2027년 연간 계획', countPanelStats('panel-year2027'), `올해 8대 영역 목표를 한눈에 체크해요.`, 'year2027');
+
+    // 4. 12주·WOOP
     const w12Txt = (document.getElementById('w12ScoreBadge') || {}).textContent || '0%';
-    addOvCard('⚡ 12주 집중 실행', `현재 달성률: <b style="color:#34d399;font-size:15px;">${w12Txt}</b> <span style="color:#94a3b8;font-size:12px;">(85% 이상 성공!)</span>`, 'w12');
+    addOvCard('⚡ 4. 12주·WOOP', countPanelStats('panel-w12'), `12주 점수판 달성률: <b style="color:#34d399;">${w12Txt}</b>`, 'w12');
 
+    // 5. 월간·KPT
+    addOvCard('📅 5. 월간·KPT', countPanelStats('panel-month'), `• Q1: ${getValOrSample('b3p_mo_Q1_biz') || '미입력'}`, 'month');
+
+    // 6. 주간5색
     const sumHtml = (document.getElementById('colorSummary') || {}).innerHTML || '아직 칠한 시간이 없어요.';
-    addOvCard('🎨 주간5색 시간 합계', `<div class="bar-summary" style="margin-top:2px;">${sumHtml}</div>`, 'weekly');
+    addOvCard('🎨 6. 주간5색 & 오늘 핵심', countPanelStats('panel-weekly'), `<div class="bar-summary" style="margin-top:2px;">${sumHtml}</div>`, 'weekly');
 
-    const q1 = getValOrSample('b3p_mo_Q1_biz') || '미입력';
-    addOvCard('📅 월간·KPT (Q1 핵심)', `• ${q1}`, 'month');
+    // 7. 교육·자격
+    const eduCnt = document.querySelectorAll('#eduList > div').length;
+    addOvCard('🎓 7. 교육·자격', countPanelStats('panel-edu'), `등록된 교육·자격 기록: <b>${eduCnt}건</b>`, 'edu');
 
-    let bkWait = 0, bkRun = 0, bkDone = 0;
-    try {
-      const bks = JSON.parse(localStorage.getItem('b3p_reading_books_v1') || '[]');
-      if (Array.isArray(bks)) {
-        bks.forEach(b => {
-          if (b.status === 'run') bkRun++;
-          else if (b.status === 'done') bkDone++;
-          else bkWait++;
-        });
-      }
-    } catch(e) {}
-    addOvCard(
-      '📚 독서 현황',
-      `<span class="qstat-wait">○ 읽을 책 ${bkWait}</span> <span class="qstat-tri">△ 읽는 중 ${bkRun}</span> <span class="qstat-chk">✓ 완독 ${bkDone}</span>`,
-      'reading'
-    );
+    // 8. 독서
+    const rdSt = countPanelStats('panel-reading');
+    addOvCard('📚 8. 독서 & 추천 도서', rdSt, `읽을 책 <b>${rdSt.wait}</b> · 읽는 중 <b>${rdSt.run}</b> · 완독 <b>${rdSt.done}</b>`, 'reading');
   }
   document.querySelectorAll('.tab-btn[data-tab="overview"]').forEach(btn => {
     btn.addEventListener('click', () => setTimeout(renderOverviewDashboard, 20));
