@@ -64,12 +64,12 @@
     white-space: nowrap;
   }
   nav.tabs {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 5px; margin-bottom: 0;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px; margin-bottom: 0;
     background: var(--bg); padding: 2px 0;
   }
   @media (min-width: 900px) {
-    nav.tabs { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    nav.tabs { grid-template-columns: repeat(9, minmax(0, 1fr)); }
   }
   .mandala-grid {
     display: grid; grid-template-columns: repeat(9, minmax(0, 1fr));
@@ -93,12 +93,53 @@
   .wk12-chk { width: 28px; height: 28px; cursor: pointer; background: var(--card2); border-radius: 5px; user-select: none; font-weight: 800; }
   .wk12-chk.on { background: var(--accent); color: #022c22; }
   .tab-btn {
-    min-height: 44px; padding: 8px 4px;
+    min-height: 36px; padding: 5px 4px;
     background: var(--card); color: var(--text);
     border: 1px solid var(--line); border-radius: 10px;
-    font-size: 14px; font-weight: 800; cursor: pointer;
+    font-size: 13.5px; font-weight: 800; cursor: pointer;
     transition: background 0.15s, border-color 0.15s;
   }
+  .daily-nav {
+    display: flex; align-items: center; gap: 6px; margin-bottom: 8px;
+  }
+  .daily-nav input[type="date"] { flex: 1; min-height: 38px; text-align: center; font-weight: 800; }
+  .daily-nav button {
+    min-height: 38px; padding: 0 11px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--card2); color: var(--text);
+    font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .daily-modes { display: flex; gap: 6px; margin-bottom: 8px; }
+  .daily-mode-btn {
+    flex: 1; min-height: 34px; border-radius: 8px;
+    border: 1px solid var(--line); background: #0b1220; color: var(--muted);
+    font-size: 12.5px; font-weight: 800; cursor: pointer;
+  }
+  .daily-mode-btn.active { background: #38bdf8; color: #082f49; border-color: #7dd3fc; }
+  .daily-top3-row {
+    display: flex; align-items: center; gap: 6px; margin-bottom: 6px;
+  }
+  .daily-top3-num {
+    width: 24px; height: 24px; border-radius: 999px; flex-shrink: 0;
+    background: #f59e0b; color: #0f172a; font-size: 12.5px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .daily-top3-row input { flex: 1; min-height: 36px; font-size: 13.5px; }
+  .daily-row {
+    display: flex; flex-direction: column; gap: 4px;
+    background: #0b1220; border: 1px solid var(--line); border-left: 5px solid #475569;
+    border-radius: 9px; padding: 7px 8px; margin-bottom: 6px;
+  }
+  .daily-row.c-r { border-left-color: var(--r); }
+  .daily-row.c-y { border-left-color: var(--y); }
+  .daily-row.c-g { border-left-color: var(--g); }
+  .daily-row.c-b { border-left-color: var(--b); }
+  .daily-row.c-p { border-left-color: var(--p); }
+  .daily-row-top { display: flex; align-items: center; gap: 6px; }
+  .daily-time { font-size: 13px; font-weight: 900; color: #7dd3fc; min-width: 48px; }
+  .daily-time-inp { width: 72px !important; min-height: 32px !important; padding: 3px 6px !important; font-size: 12.5px !important; }
+  .daily-cat { width: auto !important; min-height: 32px !important; padding: 3px 6px !important; font-size: 12px !important; }
+  .daily-row input.daily-txt { min-height: 36px; font-size: 14px; }
+  .daily-sum { font-size: 12.5px; color: #cbd5e1; margin-bottom: 8px; font-weight: 700; }
   .tab-btn.active {
     background: var(--accent); color: #022c22; border-color: #6ee7b7;
   }
@@ -286,6 +327,7 @@
       <button class="tab-btn" data-tab="w12">12주·WOOP</button>
       <button class="tab-btn" data-tab="month">월간·KPT</button>
       <button class="tab-btn" data-tab="weekly">주간5색</button>
+      <button class="tab-btn" data-tab="daily">하루시간</button>
       <button class="tab-btn" data-tab="edu">교육·자격</button>
     </nav>
 
@@ -523,6 +565,52 @@
         <table class="wk" id="weekTable"></table>
       </div>
       <div class="bar-summary" id="colorSummary"></div>
+    </div>
+  </section>
+
+  <!-- 하루 시간 계획표 -->
+  <section class="panel" id="panel-daily">
+    <div class="guide-box">
+      <b>📖 하루 시간 계획표 작성법</b> · 매일 아침 1분만 적어 하루를 내 편으로 만들어요.<br>
+      ① 날짜와 근무 유형(<b>일반 날 · 야간·격일 · 휴무·충전</b>)을 고르세요.<br>
+      ② <b>오늘의 핵심 3가지</b>만 먼저 적고, 아래 <b>05:00~23:00 시간표</b>에 할 일과 색(5색)을 채우세요.<br>
+      ③ 시작하면 <b>△ 실행중</b>, 끝내면 <b>✓ 완성</b>을 눌러 상단 합계를 확인하세요!
+      <details><summary>💡 따라 적기 예시 보기</summary>
+        <div class="ex-text">• 핵심 3가지: ① 신규 고객 2명 안부 ② 주 3회 걷기 40분 ③ 저녁 11시 전 취침
+• 05:00 [여유] 기상·말씀·기도 / 06:00 [업무] 매장 오픈·준비 / 14:00 [자기계발] 독서 20분</div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>하루 시간 계획표 (05:00 ~ 23:00)</h2>
+      <div class="daily-nav">
+        <button type="button" id="dailyPrevBtn">◀</button>
+        <input type="date" id="dailyDateInp">
+        <button type="button" id="dailyNextBtn">▶</button>
+        <button type="button" id="dailyTodayBtn">오늘</button>
+      </div>
+      <div class="daily-modes" id="dailyModes">
+        <button type="button" class="daily-mode-btn" data-mode="normal">일반 날</button>
+        <button type="button" class="daily-mode-btn" data-mode="night">야간·격일</button>
+        <button type="button" class="daily-mode-btn" data-mode="rest">휴무·충전</button>
+      </div>
+      <div class="daily-sum" id="dailySummary">이 날 기록: △ 실행중 0 · ✓ 완성 0</div>
+
+      <label class="fld" style="margin-top:4px;">오늘의 핵심 3가지 (꼭 끝낼 일)</label>
+      <div id="dailyTop3Wrap"></div>
+    </div>
+
+    <div class="card">
+      <h2>시간대별 일정</h2>
+      <p class="hint">5색 분류(업무·가정·자기계발·여유·약속)를 고르면 왼쪽 색줄이 자동으로 바뀌어요.</p>
+      <div id="dailySlotsWrap"></div>
+      <div id="dailyCustomWrap"></div>
+      <button type="button" class="btn-primary" id="addDailySlotBtn" style="margin-top:8px;">+ 새 일정(시간) 추가</button>
+    </div>
+
+    <div class="card">
+      <h2>오늘 한 줄 회고 & 감사 메모</h2>
+      <textarea id="dailyMemoInp" class="tall" placeholder="오늘 잘한 일 1가지, 감사한 일, 내일 바꿀 1가지를 적으세요."></textarea>
     </div>
   </section>
 
@@ -1308,6 +1396,260 @@
     });
   }
   renderCustomWoop();
+
+  // Daily Time-Block Planner (하루 시간 계획표)
+  (function initDailyPlanner() {
+    const dateInp = document.getElementById('dailyDateInp');
+    const prevBtn = document.getElementById('dailyPrevBtn');
+    const nextBtn = document.getElementById('dailyNextBtn');
+    const todayBtn = document.getElementById('dailyTodayBtn');
+    const modesEl = document.getElementById('dailyModes');
+    const sumEl = document.getElementById('dailySummary');
+    const top3Wrap = document.getElementById('dailyTop3Wrap');
+    const slotsWrap = document.getElementById('dailySlotsWrap');
+    const customWrap = document.getElementById('dailyCustomWrap');
+    const addBtn = document.getElementById('addDailySlotBtn');
+    const memoInp = document.getElementById('dailyMemoInp');
+    if (!dateInp || !slotsWrap) return;
+
+    function kstTodayStr() {
+      const now = new Date();
+      const kst = new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+      const y = kst.getFullYear();
+      const m = String(kst.getMonth() + 1).padStart(2, '0');
+      const d = String(kst.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+    function shiftDate(ds, delta) {
+      const [y, m, d] = ds.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + delta));
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+    }
+    const CATS = [
+      ['', '색 선택'],
+      ['r', '🔴 업무'],
+      ['y', '🟡 가정'],
+      ['g', '🟢 자기계발'],
+      ['b', '🔵 여유'],
+      ['p', '🟣 약속']
+    ];
+    const HOURS = Array.from({ length: 19 }, (_, i) => String(i + 5).padStart(2, '0') + ':00');
+    let curDate = kstTodayStr();
+    dateInp.value = curDate;
+
+    function getCustomDailyIds(ds) {
+      try {
+        const raw = localStorage.getItem(`b3p_dy_${ds}_cids`);
+        if (raw) return JSON.parse(raw);
+      } catch(e) {}
+      return [];
+    }
+    function saveCustomDailyIds(ds, arr) {
+      try { localStorage.setItem(`b3p_dy_${ds}_cids`, JSON.stringify(arr)); } catch(e) {}
+    }
+    function updateDailySum() {
+      let tri = 0, chk = 0;
+      const keys = [];
+      for (let i = 1; i <= 3; i++) keys.push(`dy_${curDate}_t${i}`);
+      HOURS.forEach(h => keys.push(`dy_${curDate}_h${h.slice(0,2)}`));
+      getCustomDailyIds(curDate).forEach(cid => keys.push(`dy_${curDate}_c_${cid}`));
+      keys.forEach(k => {
+        const v = getStatus(k);
+        if (v === 'tri') tri++;
+        else if (v === 'chk') chk++;
+      });
+      if (sumEl) sumEl.textContent = `이 날 기록: △ 실행중 ${tri} · ✓ 완성 ${chk}`;
+    }
+
+    function renderModes() {
+      let m = 'normal';
+      try { m = localStorage.getItem(`b3p_dy_${curDate}_mode`) || 'normal'; } catch(e) {}
+      modesEl.querySelectorAll('.daily-mode-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === m);
+      });
+    }
+    modesEl.querySelectorAll('.daily-mode-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        try { localStorage.setItem(`b3p_dy_${curDate}_mode`, b.dataset.mode); } catch(e) {}
+        renderModes();
+        flashSaved();
+      });
+    });
+
+    function makeCatSelect(storageKey, rowEl) {
+      const sel = document.createElement('select');
+      sel.className = 'daily-cat';
+      CATS.forEach(([val, lbl]) => {
+        const o = document.createElement('option');
+        o.value = val; o.textContent = lbl;
+        sel.appendChild(o);
+      });
+      let cur = '';
+      try { cur = localStorage.getItem(storageKey) || ''; } catch(e) {}
+      sel.value = cur;
+      if (cur) rowEl.classList.add('c-' + cur);
+      sel.addEventListener('change', () => {
+        CATS.forEach(([val]) => { if (val) rowEl.classList.remove('c-' + val); });
+        if (sel.value) rowEl.classList.add('c-' + sel.value);
+        try { localStorage.setItem(storageKey, sel.value); } catch(e) {}
+        flashSaved();
+      });
+      return sel;
+    }
+
+    function makeStBtn(stKey) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'st-toggle';
+      btn.style.marginLeft = 'auto';
+      applyStBtn(btn, getStatus(stKey));
+      btn.addEventListener('click', () => {
+        const nv = ST_NEXT[getStatus(stKey)] || '';
+        setStatus(stKey, nv);
+        applyStBtn(btn, nv);
+        updateDailySum();
+        updateStatusTotals();
+        flashSaved();
+      });
+      return btn;
+    }
+
+    function renderDay() {
+      renderModes();
+      // Top 3
+      top3Wrap.innerHTML = '';
+      [1, 2, 3].forEach(i => {
+        const row = document.createElement('div');
+        row.className = 'daily-top3-row';
+        const num = document.createElement('span');
+        num.className = 'daily-top3-num';
+        num.textContent = String(i);
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.placeholder = i === 1 ? '오늘 가장 중요한 일 1순위' : (i === 2 ? '2순위 할 일' : '3순위 할 일');
+        const fk = `b3p_dy_${curDate}_top${i}`;
+        try { const v = localStorage.getItem(fk); if (v !== null) inp.value = v; } catch(e) {}
+        inp.addEventListener('input', () => {
+          try { localStorage.setItem(fk, inp.value); } catch(e) {}
+          flashSaved();
+        });
+        const stBtn = makeStBtn(`dy_${curDate}_t${i}`);
+        stBtn.style.marginLeft = '0';
+        row.appendChild(num);
+        row.appendChild(inp);
+        row.appendChild(stBtn);
+        top3Wrap.appendChild(row);
+      });
+
+      // Hourly 05:00 ~ 23:00
+      slotsWrap.innerHTML = '';
+      HOURS.forEach(h => {
+        const hh = h.slice(0, 2);
+        const row = document.createElement('div');
+        row.className = 'daily-row';
+        const top = document.createElement('div');
+        top.className = 'daily-row-top';
+        const tm = document.createElement('span');
+        tm.className = 'daily-time';
+        tm.textContent = h;
+        const sel = makeCatSelect(`b3p_dy_${curDate}_c${hh}`, row);
+        const stBtn = makeStBtn(`dy_${curDate}_h${hh}`);
+        top.appendChild(tm);
+        top.appendChild(sel);
+        top.appendChild(stBtn);
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.className = 'daily-txt';
+        inp.placeholder = `${h} 할 일 입력`;
+        const tk = `b3p_dy_${curDate}_h${hh}`;
+        try { const v = localStorage.getItem(tk); if (v !== null) inp.value = v; } catch(e) {}
+        inp.addEventListener('input', () => {
+          try { localStorage.setItem(tk, inp.value); } catch(e) {}
+          flashSaved();
+        });
+        row.appendChild(top);
+        row.appendChild(inp);
+        slotsWrap.appendChild(row);
+      });
+
+      // Custom added slots
+      customWrap.innerHTML = '';
+      getCustomDailyIds(curDate).forEach(cid => {
+        const row = document.createElement('div');
+        row.className = 'daily-row';
+        const top = document.createElement('div');
+        top.className = 'daily-row-top';
+        const tmInp = document.createElement('input');
+        tmInp.type = 'text';
+        tmInp.className = 'daily-time-inp';
+        tmInp.placeholder = '예: 24:30';
+        const tmk = `b3p_dy_${curDate}_c_${cid}_tm`;
+        try { const v = localStorage.getItem(tmk); if (v !== null) tmInp.value = v; } catch(e) {}
+        tmInp.addEventListener('input', () => {
+          try { localStorage.setItem(tmk, tmInp.value); } catch(e) {}
+          flashSaved();
+        });
+        const sel = makeCatSelect(`b3p_dy_${curDate}_c_${cid}_cat`, row);
+        const stBtn = makeStBtn(`dy_${curDate}_c_${cid}`);
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-del';
+        delBtn.style.cssText = 'min-height:30px;padding:2px 8px;font-size:11.5px;';
+        delBtn.textContent = '삭제';
+        delBtn.addEventListener('click', () => {
+          saveCustomDailyIds(curDate, getCustomDailyIds(curDate).filter(x => x !== cid));
+          ['tm','cat','txt'].forEach(f => {
+            try { localStorage.removeItem(`b3p_dy_${curDate}_c_${cid}_${f}`); } catch(e) {}
+          });
+          try { localStorage.removeItem(`b3p_st_dy_${curDate}_c_${cid}`); } catch(e) {}
+          renderDay();
+          updateStatusTotals();
+          flashSaved();
+        });
+        top.appendChild(tmInp);
+        top.appendChild(sel);
+        top.appendChild(stBtn);
+        top.appendChild(delBtn);
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.className = 'daily-txt';
+        inp.placeholder = '추가 일정 입력';
+        const tk = `b3p_dy_${curDate}_c_${cid}_txt`;
+        try { const v = localStorage.getItem(tk); if (v !== null) inp.value = v; } catch(e) {}
+        inp.addEventListener('input', () => {
+          try { localStorage.setItem(tk, inp.value); } catch(e) {}
+          flashSaved();
+        });
+        row.appendChild(top);
+        row.appendChild(inp);
+        customWrap.appendChild(row);
+      });
+
+      // Memo
+      try { memoInp.value = localStorage.getItem(`b3p_dy_${curDate}_memo`) || ''; } catch(e) {}
+      updateDailySum();
+    }
+
+    memoInp.addEventListener('input', () => {
+      try { localStorage.setItem(`b3p_dy_${curDate}_memo`, memoInp.value); } catch(e) {}
+      flashSaved();
+    });
+    dateInp.addEventListener('change', () => {
+      if (dateInp.value) { curDate = dateInp.value; renderDay(); }
+    });
+    prevBtn.addEventListener('click', () => { curDate = shiftDate(curDate, -1); dateInp.value = curDate; renderDay(); });
+    nextBtn.addEventListener('click', () => { curDate = shiftDate(curDate, 1); dateInp.value = curDate; renderDay(); });
+    todayBtn.addEventListener('click', () => { curDate = kstTodayStr(); dateInp.value = curDate; renderDay(); });
+    addBtn.addEventListener('click', () => {
+      const ids = getCustomDailyIds(curDate);
+      ids.push('d' + Date.now());
+      saveCustomDailyIds(curDate, ids);
+      renderDay();
+      flashSaved();
+    });
+
+    renderDay();
+  })();
 
   updateStatusTotals();
 })();
