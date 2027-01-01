@@ -140,6 +140,24 @@
   .daily-cat { width: auto !important; min-height: 32px !important; padding: 3px 6px !important; font-size: 12px !important; }
   .daily-row input.daily-txt { min-height: 36px; font-size: 14px; }
   .daily-sum { font-size: 12.5px; color: #cbd5e1; margin-bottom: 8px; font-weight: 700; }
+  .wk-editor {
+    display: flex; align-items: center; gap: 6px;
+    background: #0b1220; border: 1.5px solid #38bdf888; border-radius: 10px;
+    padding: 7px 9px; margin: 8px 0;
+  }
+  .wk-editor-lbl {
+    font-size: 12.5px; font-weight: 900; color: #fde68a; white-space: nowrap; flex-shrink: 0;
+  }
+  .wk-editor input {
+    flex: 1; min-height: 36px; font-size: 13.5px; padding: 5px 8px;
+  }
+  td.slot {
+    font-size: 9.5px; line-height: 1.15; font-weight: 800; color: #f8fafc;
+    max-width: 56px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle;
+    padding: 2px 3px !important;
+  }
+  td.slot[class*="slot-"] { color: #0f172a; }
+  td.slot.slot-sel { outline: 2.5px solid #fde047; outline-offset: -2px; }
   .tab-btn.active {
     background: var(--accent); color: #022c22; border-color: #6ee7b7;
   }
@@ -560,6 +578,10 @@
         <button class="cp-btn cp-sky" data-c="sky">하늘 자기계발</button>
         <button class="cp-btn cp-purple" data-c="purple">보라 인맥</button>
         <button class="cp-btn cp-none" data-c="">지우기</button>
+      </div>
+      <div class="wk-editor" id="wkEditor">
+        <span class="wk-editor-lbl" id="wkSelLbl">칸 선택</span>
+        <input type="text" id="wkPlanInp" placeholder="시간표 칸을 누르고 계획을 적으세요 (하루시간과 자동 연동!)">
       </div>
       <div class="week-scroll">
         <table class="wk" id="weekTable"></table>
@@ -1088,6 +1110,47 @@
     }).join('');
   }
 
+  let selWkDi = 0, selWkH = 6;
+  const wkSelLbl = document.getElementById('wkSelLbl');
+  const wkPlanInp = document.getElementById('wkPlanInp');
+  function setWkCellText(td, txt) {
+    const clean = (txt || '').trim();
+    td.textContent = clean.length > 8 ? clean.slice(0, 8) + '…' : clean;
+    td.title = clean;
+  }
+  function selectWkCell(di, h) {
+    selWkDi = di; selWkH = h;
+    document.querySelectorAll('td.slot.slot-sel').forEach(x => x.classList.remove('slot-sel'));
+    const td = document.querySelector(`td.slot[data-slot="b3p_wk_${di}_${h}"]`);
+    if (td) td.classList.add('slot-sel');
+    if (wkSelLbl) wkSelLbl.textContent = `${days[di]} ${String(h).padStart(2,'0')}:00`;
+    if (wkPlanInp) {
+      let txt = '';
+      try { txt = localStorage.getItem(`b3p_wk_txt_${di}_${h}`) || ''; } catch(e) {}
+      wkPlanInp.value = txt;
+    }
+  }
+  if (wkPlanInp) {
+    wkPlanInp.addEventListener('input', () => {
+      const txt = wkPlanInp.value;
+      try { localStorage.setItem(`b3p_wk_txt_${selWkDi}_${selWkH}`, txt); } catch(e) {}
+      const td = document.querySelector(`td.slot[data-slot="b3p_wk_${selWkDi}_${selWkH}"]`);
+      if (td) setWkCellText(td, txt);
+      if (window.__syncDailyTextFromWk) {
+        window.__syncDailyTextFromWk(selWkDi, selWkH, txt);
+      }
+      flashSaved();
+    });
+  }
+  window.__syncWkTextFromDaily = function(di, h, txt) {
+    try { localStorage.setItem(`b3p_wk_txt_${di}_${h}`, txt); } catch(e) {}
+    const td = document.querySelector(`td.slot[data-slot="b3p_wk_${di}_${h}"]`);
+    if (td) setWkCellText(td, txt);
+    if (selWkDi === di && selWkH === h && wkPlanInp && document.activeElement !== wkPlanInp) {
+      wkPlanInp.value = txt;
+    }
+  };
+
   document.querySelectorAll('td.slot').forEach(td => {
     const k = td.dataset.slot;
     const saved = getValOrSample(k);
@@ -1095,7 +1158,16 @@
       td.dataset.c = saved;
       td.classList.add('slot-' + saved);
     }
+    const pInit = k.split('_');
+    if (pInit.length === 4) {
+      try {
+        const tInit = localStorage.getItem(`b3p_wk_txt_${pInit[2]}_${pInit[3]}`) || '';
+        if (tInit) setWkCellText(td, tInit);
+      } catch(e) {}
+    }
     td.addEventListener('click', () => {
+      const parts = k.split('_'); // b3p_wk_{di}_{h}
+      const di = Number(parts[2]), h = Number(parts[3]);
       td.className = 'slot';
       if (activeColor) {
         td.dataset.c = activeColor;
@@ -1105,14 +1177,16 @@
         td.dataset.c = '';
         try { localStorage.setItem(k, ''); } catch(e) {}
       }
+      try { setWkCellText(td, localStorage.getItem(`b3p_wk_txt_${di}_${h}`) || ''); } catch(e) {}
+      selectWkCell(di, h);
       renderColorSummary();
-      const parts = k.split('_'); // b3p_wk_{di}_{h}
-      if (parts.length === 4 && window.__syncDailyFromWk) {
-        window.__syncDailyFromWk(Number(parts[2]), Number(parts[3]), activeColor || '');
+      if (window.__syncDailyFromWk) {
+        window.__syncDailyFromWk(di, h, activeColor || '');
       }
       flashSaved();
     });
   });
+  selectWkCell(0, 6);
   renderColorSummary();
 
   // Education & License dynamic records (each row has its own id stored in b3p_edu_ids)
@@ -1541,6 +1615,13 @@
       try { localStorage.setItem(`b3p_dy_${curDate}_c${hh}`, dColor); } catch(e) {}
       renderDay();
     };
+    window.__syncDailyTextFromWk = function(di, h, txt) {
+      if (dateToDayIdx(curDate) !== di) return;
+      const hh = String(h).padStart(2, '0');
+      try { localStorage.setItem(`b3p_dy_${curDate}_h${hh}`, txt); } catch(e) {}
+      const inp = document.querySelector(`.daily-txt[data-dh="${hh}"]`);
+      if (inp && document.activeElement !== inp) inp.value = txt;
+    };
 
     function makeStBtn(stKey) {
       const btn = document.createElement('button');
@@ -1605,11 +1686,22 @@
         const inp = document.createElement('input');
         inp.type = 'text';
         inp.className = 'daily-txt';
-        inp.placeholder = `${h} 할 일 입력`;
+        inp.dataset.dh = hh;
+        inp.placeholder = `${h} 할 일 입력 (주간5색에 자동 반영!)`;
         const tk = `b3p_dy_${curDate}_h${hh}`;
-        try { const v = localStorage.getItem(tk); if (v !== null) inp.value = v; } catch(e) {}
+        const diNow = dateToDayIdx(curDate);
+        const hNum = Number(hh);
+        try {
+          const wkTxt = localStorage.getItem(`b3p_wk_txt_${diNow}_${hNum}`);
+          const dyTxt = localStorage.getItem(tk);
+          if (dyTxt !== null && dyTxt !== '') inp.value = dyTxt;
+          else if (wkTxt !== null && wkTxt !== '') inp.value = wkTxt;
+        } catch(e) {}
         inp.addEventListener('input', () => {
           try { localStorage.setItem(tk, inp.value); } catch(e) {}
+          if (window.__syncWkTextFromDaily) {
+            window.__syncWkTextFromDaily(diNow, hNum, inp.value);
+          }
           flashSaved();
         });
         row.appendChild(top);
