@@ -202,35 +202,42 @@
   }
   .quote-banner {
     background: linear-gradient(135deg, #064e3b 0%, #0c4a6e 100%);
-    border: 1px solid #34d39988; border-radius: 12px;
-    padding: 10px 12px; margin-bottom: 10px;
+    border: 2px solid #34d399; border-radius: 14px;
+    padding: 13px 14px; margin-bottom: 12px;
   }
   .quote-top {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;
   }
-  .quote-badge { font-size: 11.5px; font-weight: 800; color: #fde68a; letter-spacing: 0.2px; }
+  .quote-badge { font-size: 13.5px; font-weight: 800; color: #fde68a; letter-spacing: 0.2px; }
   .quote-next {
-    border: 1px solid #6ee7b7aa; background: #0f172a88; color: #6ee7b7;
-    border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+    border: 1.5px solid #6ee7b7; background: #0f172acc; color: #6ee7b7;
+    border-radius: 999px; padding: 6px 13px; font-size: 13.5px; font-weight: 800; cursor: pointer;
   }
-  .quote-text { font-size: 14.5px; font-weight: 700; color: #f8fafc; line-height: 1.4; }
-  .quote-author { font-size: 12px; color: #bae6fd; margin-top: 2px; }
+  .quote-text { font-size: 16.5px; font-weight: 800; color: #ffffff; line-height: 1.45; }
+  .quote-author { font-size: 13.5px; font-weight: 700; color: #bae6fd; margin-top: 4px; }
   .quote-stats {
-    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 7px; font-size: 12px; font-weight: 800;
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 9px; font-size: 14px; font-weight: 800;
   }
-  .qstat-tri { background: #f59e0b; color: #0f172a; padding: 2px 9px; border-radius: 999px; }
-  .qstat-chk { background: #10b981; color: #022c22; padding: 2px 9px; border-radius: 999px; }
+  .qstat-tri { background: #f59e0b; color: #0f172a; padding: 4px 12px; border-radius: 999px; }
+  .qstat-chk { background: #10b981; color: #022c22; padding: 4px 12px; border-radius: 999px; }
+  .tab-quote {
+    background: linear-gradient(90deg, #1e293b 0%, #0f172a 100%);
+    border: 1.5px solid #f59e0b88; border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 10px;
+  }
+  .tab-quote .tq-txt { font-size: 15px; font-weight: 800; color: #fef3c7; line-height: 1.4; }
+  .tab-quote .tq-sub { font-size: 12.5px; color: #94a3b8; margin-top: 3px; font-weight: 700; }
   .fld-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
   .st-toggle {
-    display: inline-flex; align-items: center; gap: 3px;
-    min-height: 28px; padding: 2px 8px; border-radius: 999px;
-    border: 1px solid #475569; background: #1e293b; color: #cbd5e1;
-    font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    display: inline-flex; align-items: center; gap: 4px;
+    min-height: 36px; padding: 5px 12px; border-radius: 999px;
+    border: 1.5px solid #64748b; background: #1e293b; color: #e2e8f0;
+    font-size: 14px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;
   }
-  .st-toggle.st-run { background: #f59e0b; color: #0f172a; border-color: #fde68a; }
-  .st-toggle.st-done { background: #10b981; color: #022c22; border-color: #6ee7b7; }
+  .st-toggle.st-run { background: #f59e0b; color: #0f172a; border-color: #fef08a; box-shadow: 0 0 0 2px #f59e0b44; }
+  .st-toggle.st-done { background: #10b981; color: #022c22; border-color: #a7f3d0; box-shadow: 0 0 0 2px #10b98144; }
 </style>
 </head>
 <body>
@@ -383,6 +390,10 @@
 
   <!-- 3. 2027 연간계획 -->
   <section class="panel" id="panel-year2027">
+    <div class="tab-quote">
+      <div class="tq-txt">🌍 "미래를 예측하는 가장 좋은 방법은 미래를 직접 만드는 것이다." — 에이브러햄 링컨</div>
+      <div class="tq-sub">상태 표시: ○ 대기 · △ 실행중 (노랑) · ✓ 완성 (초록) — 버튼을 눌러 바로 바꾸세요</div>
+    </div>
     <div class="guide-box">
       <b>📖 4. 2027년 연간계획 작성법</b> · 올해의 메인 설계도예요.<br>
       ① 위쪽 <b>Business / Private / Key Words</b>에 올해 핵심 3줄을 먼저 적어요.<br>
@@ -406,7 +417,7 @@
     <div id="annualAreasWrap"></div>
     <div class="card">
       <h2>✅ 2027 년간 실천 항목 체크</h2>
-      <p class="hint">항목을 눌러 **`○ 대기 → △ 실행중 → ✓ 완성`**으로 표시하고, 자유롭게 수정·추가하세요.</p>
+      <p class="hint">항목을 눌러 <b>○ 대기 → △ 실행중 → ✓ 완성</b>으로 표시하고, 자유롭게 수정·추가하세요.</p>
       <div id="chkYearList"></div>
       <button type="button" class="btn-primary" id="addChkYearBtn" style="margin-top:6px;">+ 년간 실천 항목 추가</button>
     </div>
@@ -414,6 +425,10 @@
 
   <!-- 4. 월간·분기 계획 -->
   <section class="panel" id="panel-month">
+    <div class="tab-quote">
+      <div class="tq-txt">🌍 "천 리 길도 한 걸음부터 시작된다." — 노자</div>
+      <div class="tq-sub">상태 표시: ○ 대기 · △ 실행중 (노랑) · ✓ 완성 (초록) — Q1~Q4·1~12월마다 체크하세요</div>
+    </div>
     <div class="guide-box">
       <b>📖 6. 월간·KPT 작성법</b> · 연간 목표를 달마다 쪼개고 돌아보는 탭이에요.<br>
       ① 파란 <b>Q1~Q4</b>에 분기 핵심 목표 1~2개만 짧게 적어요.<br>
@@ -436,7 +451,7 @@
     </div>
     <div class="card">
       <h2>✅ 월간 실천 항목 체크</h2>
-      <p class="hint">이번 달 꼭 해낼 실천 항목을 적고 **`△ 실행중 / ✓ 완성`**으로 챙기세요.</p>
+      <p class="hint">이번 달 꼭 해낼 실천 항목을 적고 <b>△ 실행중 / ✓ 완성</b>으로 챙기세요.</p>
       <div id="chkMonthList"></div>
       <button type="button" class="btn-primary" id="addChkMonthBtn" style="margin-top:6px;">+ 월간 실천 항목 추가</button>
     </div>
@@ -444,6 +459,10 @@
 
   <!-- 5. 주간 5색 컬러체크 -->
   <section class="panel" id="panel-weekly">
+    <div class="tab-quote">
+      <div class="tq-txt">🌍 "우리가 반복해서 하는 것이 곧 우리 자신이다. 탁월함은 습관이다." — 아리스토텔레스</div>
+      <div class="tq-sub">상태 표시: ○ 대기 · △ 실행중 (노랑) · ✓ 완성 (초록) — 주간 목표를 1탭으로 표시하세요</div>
+    </div>
     <div class="guide-box">
       <b>📖 7. 주간5색 작성법</b> · 매일·매주 가장 자주 여는 실행 탭이에요.<br>
       ① 위 4칸(목표 · 배움 · 꼭 챙길 것 · 감사)을 한 줄씩 적어요.<br>
@@ -498,7 +517,7 @@
     </div>
     <div class="card">
       <h2>✅ 주간 실천 항목 체크</h2>
-      <p class="hint">이번 주에 직접 움직일 행동을 적고 **`△ 실행중 / ✓ 완성`**으로 체크하세요.</p>
+      <p class="hint">이번 주에 직접 움직일 행동을 적고 <b>△ 실행중 / ✓ 완성</b>으로 체크하세요.</p>
       <div id="chkWeekList"></div>
       <button type="button" class="btn-primary" id="addChkWeekBtn" style="margin-top:6px;">+ 주간 실천 항목 추가</button>
     </div>
