@@ -608,14 +608,28 @@
     </div>
 
     <div class="card">
-      <h2 style="margin:0 0 6px;">위클리 5색 컬러체크</h2>
-      <p class="hint">아래 5색 칸 이름을 <b>바로 눌러 수정</b>하면 시간표 · 합계에 자동 반영돼요! 칸 안 <b>색 터치</b>를 누를 때마다 색이 순환돼요.</p>
-      <div class="color-palette" id="colorPalette" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
-        <input type="text" class="cn-inp cp-btn cp-pink" data-cn="pink" placeholder="분홍 제목" style="text-align:center;color:#0f172a;font-weight:900;font-size:13.5px;min-height:38px;border:none;">
-        <input type="text" class="cn-inp cp-btn cp-orange" data-cn="orange" placeholder="주황 제목" style="text-align:center;color:#0f172a;font-weight:900;font-size:13.5px;min-height:38px;border:none;">
-        <input type="text" class="cn-inp cp-btn cp-green" data-cn="green" placeholder="연두 제목" style="text-align:center;color:#0f172a;font-weight:900;font-size:13.5px;min-height:38px;border:none;">
-        <input type="text" class="cn-inp cp-btn cp-sky" data-cn="sky" placeholder="하늘 제목" style="text-align:center;color:#0f172a;font-weight:900;font-size:13.5px;min-height:38px;border:none;">
-        <input type="text" class="cn-inp cp-btn cp-purple" data-cn="purple" placeholder="보라 제목" style="text-align:center;color:#0f172a;font-weight:900;font-size:13.5px;min-height:38px;border:none;">
+      <div class="fld-row" style="margin-bottom:4px;">
+        <h2 style="margin:0;">위클리 5색 컬러체크</h2>
+        <button type="button" id="toggleColorNamesBtn" style="min-height:32px;padding:4px 10px;border-radius:8px;border:1.5px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-size:12.5px;font-weight:800;cursor:pointer;">✏️ 5색 제목 수정</button>
+      </div>
+      <div id="colorNamesEditor" style="display:none;background:#0b1220;border:1.5px solid #38bdf888;border-radius:10px;padding:8px;margin-bottom:8px;">
+        <div style="font-size:12px;color:#7dd3fc;font-weight:800;margin-bottom:6px;">각 색의 제목을 수정하면 시간표 · 합계 · 하루시간에 자동 반영돼요!</div>
+        <div class="grid-2" style="gap:6px;">
+          <input type="text" class="cn-inp" data-cn="pink" placeholder="분홍 제목 (예: 주업무)" style="border-left:6px solid var(--pink);min-height:36px;font-size:13.5px;font-weight:800;">
+          <input type="text" class="cn-inp" data-cn="orange" placeholder="주황 제목 (예: 보조업무)" style="border-left:6px solid var(--orange);min-height:36px;font-size:13.5px;font-weight:800;">
+          <input type="text" class="cn-inp" data-cn="green" placeholder="연두 제목 (예: 개인)" style="border-left:6px solid var(--green);min-height:36px;font-size:13.5px;font-weight:800;">
+          <input type="text" class="cn-inp" data-cn="sky" placeholder="하늘 제목 (예: 자기계발)" style="border-left:6px solid var(--sky);min-height:36px;font-size:13.5px;font-weight:800;">
+          <input type="text" class="cn-inp" data-cn="purple" placeholder="보라 제목 (예: 인맥)" style="border-left:6px solid var(--purple);min-height:36px;font-size:13.5px;font-weight:800;">
+        </div>
+      </div>
+      <p class="hint">칸 안의 <b>색 터치</b>를 누를 때마다 색이 바뀌고, <b>계획</b> 칸에 직접 글씨를 쓸 수 있어요!</p>
+      <div class="color-palette" id="colorPalette">
+        <button class="cp-btn cp-pink active" data-c="pink">분홍 주업무</button>
+        <button class="cp-btn cp-orange" data-c="orange">주황 보조업무</button>
+        <button class="cp-btn cp-green" data-c="green">연두 개인</button>
+        <button class="cp-btn cp-sky" data-c="sky">하늘 자기계발</button>
+        <button class="cp-btn cp-purple" data-c="purple">보라 인맥</button>
+        <button class="cp-btn cp-none" data-c="">지우기</button>
       </div>
       <div class="wk-editor" id="wkEditor">
         <span class="wk-editor-lbl" id="wkSelLbl">칸 선택</span>
