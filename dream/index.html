@@ -726,8 +726,9 @@
     </div>
 
     <div class="card">
-      <h2>📚 이달의 추천 도서 (2027년 1월)</h2>
-      <p class="hint">목표 실천과 사업·건강 관리에 바로 도움 되는 3권이에요. 담기를 누르면 아래 내 기록으로 들어가요!</p>
+      <h2>📚 분야별 추천 도서 (인기 순 8개)</h2>
+      <p class="hint">분야 버튼을 누르면 대표 추천 도서 3권이 바로 바뀌어 나와요. 담기를 누르면 아래 내 기록으로 들어가요!</p>
+      <div id="recGenresWrap" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:10px;"></div>
       <div id="recBooksWrap" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
 
@@ -2232,23 +2233,68 @@
     const addBtn = document.getElementById('addBookBtn');
     if (!recWrap || !myWrap) return;
 
-    const REC_BOOKS = [
-      {
-        title: '아주 작은 습관의 힘',
-        author: '제임스 클리어',
-        reason: '매일 1% 작은 루틴으로 건강·업무·생활 습관을 바꾸는 실전 안내서.'
-      },
-      {
-        title: '원씽 (The One Thing)',
-        author: '게리 켈러 · 제이 파파산',
-        reason: '여러 사업과 일을 벌이기보다 올해 가장 중요한 딱 1가지에 집중하는 법.'
-      },
-      {
-        title: '성공을 바인딩하라',
-        author: '강규형',
-        reason: '지금 쓰고 계신 윤샘 나의 꿈(사명·연간·주간 5색)의 뼈대가 되는 기록 습관서.'
-      }
+    const recGenresWrap = document.getElementById('recGenresWrap');
+    const GENRES = [
+      { id: 'novel', label: '소설·문학', books: [
+        { title: '불편한 편의점', author: '김호연', reason: '동네 편의점을 무대로 따뜻한 사람 냄새와 회복을 그린 베스트셀러.' },
+        { title: '아몬드', author: '손원평', reason: '감정을 느끼지 못하는 소년을 통해 공감과 사랑의 의미를 묻는 소설.' },
+        { title: '나미야 잡화점의 기적', author: '히가시노 게이고', reason: '과거와 현재의 고민 편지가 이어지며 따뜻한 위로를 건네는 장편.' }
+      ]},
+      { id: 'econ', label: '경제·경영', books: [
+        { title: '돈의 심리학', author: '모건 하우절', reason: '투자 기술보다 돈을 대하는 태도와 오래가는 부의 원칙을 정리.' },
+        { title: '부자 아빠 가난한 아빠', author: '로버트 기요사키', reason: '노동 소득과 자산 소득의 차이를 쉽게 풀어낸 고전 입문서.' },
+        { title: '트렌드 코리아', author: '김난도 외', reason: '매년 소비 흐름과 소상공인·시장의 변화를 한눈에 읽는 안내서.' }
+      ]},
+      { id: 'self', label: '자기계발', books: [
+        { title: '아주 작은 습관의 힘', author: '제임스 클리어', reason: '매일 1% 작은 루틴으로 건강·업무·생활 습관을 바꾸는 실전서.' },
+        { title: '원씽 (The One Thing)', author: '게리 켈러 · 제이 파파산', reason: '여러 일을 벌이기보다 가장 중요한 딱 1가지에 집중하는 법.' },
+        { title: '성공을 바인딩하라', author: '강규형', reason: '사명·연간·주간 5색 기록으로 시간을 내 편으로 만드는 바인더 습관서.' }
+      ]},
+      { id: 'human', label: '인문학', books: [
+        { title: '사피엔스', author: '유발 하라리', reason: '인류의 역사와 협력·돈·신념의 기원을 거시적으로 짚는 교양서.' },
+        { title: '지적 대화를 위한 넓고 얕은 지식', author: '채사장', reason: '역사·경제·정치·철학을 한 권으로 쉽고 빠르게 꿰뚫는 입문서.' },
+        { title: '논어', author: '공자', reason: '사람을 대하는 태도와 삶의 중심을 잡아 주는 동양 고전.' }
+      ]},
+      { id: 'kids', label: '어린이·청소년', books: [
+        { title: '어린 왕자', author: '생텍쥐페리', reason: '아이부터 어른까지 읽을 때마다 다르게 울리는 관계와 사랑의 이야기.' },
+        { title: '마당을 나온 암탉', author: '황선미', reason: '자신만의 꿈을 찾아 떠나는 용기와 모성을 그린 대표 창작 동화.' },
+        { title: '아몬드 (청소년판)', author: '손원평', reason: '청소년들이 자기 감정과 타인을 이해하기 쉽게 풀어낸 성장 소설.' }
+      ]},
+      { id: 'health', label: '건강·취미', books: [
+        { title: '당신은 뇌를 고칠 수 있다', author: '톰 오브라이언', reason: '식습관·수면·장 건강이 뇌와 활력에 미치는 영향을 쉽게 설명.' },
+        { title: '우리는 왜 잠을 자야 할까', author: '매슈 워커', reason: '깊은 수면이 체력·기억력·면역 회복의 핵심임을 알려 주는 건강서.' },
+        { title: '걷는 사람, 하정우', author: '하정우', reason: '거창한 운동보다 매일 걷는 루틴으로 몸과 마음을 정돈하는 기록.' }
+      ]},
+      { id: 'hist', label: '역사·사회', books: [
+        { title: '총, 균, 쇠', author: '재레드 다이아몬드', reason: '세계 문명 발전의 차이를 지리·환경 관점에서 풀어낸 명저.' },
+        { title: '나의 문화유산답사기', author: '유홍준', reason: '우리 땅의 역사와 문화를 따뜻한 이야기로 들려주는 스테디셀러.' },
+        { title: '설민석의 조선왕조실록', author: '설민석', reason: '조선의 리더십과 역사 흐름을 술술 읽히게 정리한 역사 입문.' }
+      ]},
+      { id: 'relig', label: '종교·영성', books: [
+        { title: '순전한 기독교', author: 'C. S. 루이스', reason: '신앙의 본질과 일상의 정직·사랑을 명쾌하게 풀어낸 기독교 고전.' },
+        { title: '목적이 이끄는 삶', author: '릭 워렌', reason: '40일 동안 내 삶의 목적과 사명을 돌아보며 실천하는 묵상서.' },
+        { title: '하나님의 임재 연습', author: '로렌스 형제', reason: '거창한 의식이 아니라 평범한 일상 속에서 늘 감사하고 동행하는 지혜.' }
+      ]}
     ];
+    let activeGenreId = 'econ';
+
+    function renderGenreButtons() {
+      if (!recGenresWrap) return;
+      recGenresWrap.innerHTML = '';
+      GENRES.forEach(g => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        const isOn = g.id === activeGenreId;
+        b.style.cssText = `min-height:36px;padding:4px 4px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;border:1.5px solid ${isOn ? '#10b981' : '#334155'};background:${isOn ? '#10b981' : '#0f172a'};color:${isOn ? '#0f172a' : '#e2e8f0'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;`;
+        b.textContent = g.label;
+        b.addEventListener('click', () => {
+          activeGenreId = g.id;
+          renderGenreButtons();
+          renderRecBooks();
+        });
+        recGenresWrap.appendChild(b);
+      });
+    }
 
     const STORE_KEY = 'b3p_reading_books_v1';
     function loadBooks() {
@@ -2292,7 +2338,12 @@
 
     function renderRecBooks() {
       recWrap.innerHTML = '';
-      REC_BOOKS.forEach(rb => {
+      const gObj = GENRES.find(g => g.id === activeGenreId) || GENRES[0];
+      const hdr = document.createElement('div');
+      hdr.style.cssText = 'font-size:12.5px;color:#34d399;font-weight:800;';
+      hdr.textContent = `선택 분야: ${gObj.label} (추천 ${gObj.books.length}권)`;
+      recWrap.appendChild(hdr);
+      gObj.books.forEach(rb => {
         const card = document.createElement('div');
         card.style.cssText = 'background:#0b1220;border:1.5px solid #334155;border-radius:10px;padding:10px;';
         card.innerHTML =
@@ -2441,6 +2492,7 @@
       });
     }
 
+    renderGenreButtons();
     renderRecBooks();
     renderMyBooks();
     renderReadingStats();
