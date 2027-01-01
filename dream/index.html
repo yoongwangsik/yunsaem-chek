@@ -609,18 +609,13 @@
 
     <div class="card">
       <div class="fld-row" style="margin-bottom:4px;">
-        <h2 style="margin:0;">위클리 5색 컬러체크</h2>
-        <button type="button" id="toggleColorNamesBtn" style="min-height:32px;padding:4px 10px;border-radius:8px;border:1.5px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-size:12.5px;font-weight:800;cursor:pointer;">✏️ 5색 제목 수정</button>
+        <h2 style="margin:0;">위클리 색상 관리</h2>
+        <button type="button" id="toggleColorNamesBtn" style="min-height:32px;padding:4px 10px;border-radius:8px;border:1.5px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-size:12.5px;font-weight:800;cursor:pointer;">✏️ 항목 관리</button>
       </div>
       <div id="colorNamesEditor" style="display:none;background:#0b1220;border:1.5px solid #38bdf888;border-radius:10px;padding:8px;margin-bottom:8px;">
-        <div style="font-size:12px;color:#7dd3fc;font-weight:800;margin-bottom:6px;">각 색의 제목을 수정하면 시간표 · 합계 · 하루시간에 자동 반영돼요!</div>
-        <div class="grid-2" style="gap:6px;">
-          <input type="text" class="cn-inp" data-cn="pink" placeholder="분홍 제목 (예: 주업무)" style="border-left:6px solid var(--pink);min-height:36px;font-size:13.5px;font-weight:800;">
-          <input type="text" class="cn-inp" data-cn="orange" placeholder="주황 제목 (예: 보조업무)" style="border-left:6px solid var(--orange);min-height:36px;font-size:13.5px;font-weight:800;">
-          <input type="text" class="cn-inp" data-cn="green" placeholder="연두 제목 (예: 개인)" style="border-left:6px solid var(--green);min-height:36px;font-size:13.5px;font-weight:800;">
-          <input type="text" class="cn-inp" data-cn="sky" placeholder="하늘 제목 (예: 자기계발)" style="border-left:6px solid var(--sky);min-height:36px;font-size:13.5px;font-weight:800;">
-          <input type="text" class="cn-inp" data-cn="purple" placeholder="보라 제목 (예: 인맥)" style="border-left:6px solid var(--purple);min-height:36px;font-size:13.5px;font-weight:800;">
-        </div>
+        <div style="font-size:12px;color:#7dd3fc;font-weight:800;margin-bottom:6px;">색상 · 이름을 바꾸거나 항목을 추가·삭제하면 시간표 · 합계에 바로 반영돼요!</div>
+        <div id="colorCatsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+        <button type="button" class="btn-primary" id="addColorCatBtn" style="margin-top:8px;min-height:36px;font-size:13px;">+ 새 항목 추가</button>
       </div>
       <p class="hint">칸 안의 <b>색 터치</b>를 누를 때마다 색이 바뀌고, <b>계획</b> 칸에 직접 글씨를 쓸 수 있어요!</p>
       <div class="color-palette" id="colorPalette">
@@ -1129,39 +1124,168 @@
     sky: ['하늘', 'var(--sky)'],
     purple: ['보라', 'var(--purple)']
   };
-  function syncAllColorNames() {
-    Object.keys(DEFAULT_COLOR_NAMES).forEach(c => {
-      const nm = getWkColorName(c);
-      colorLabels[c][0] = nm;
-      const btn = document.querySelector(`#colorPalette .cp-btn[data-c="${c}"]`);
-      if (btn) btn.textContent = `${COLOR_BASE[c]} ${nm}`;
+  function loadWkCats() {
+    try {
+      const raw = localStorage.getItem('b3p_wk_cats_v1');
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length >= 0) return arr;
+      }
+    } catch(e) {}
+    return [
+      { id: 'pink',   name: getWkColorName('pink'),   color: '#f472b6' },
+      { id: 'orange', name: getWkColorName('orange'), color: '#fb923c' },
+      { id: 'green',  name: getWkColorName('green'),  color: '#4ade80' },
+      { id: 'sky',    name: getWkColorName('sky'),    color: '#38bdf8' },
+      { id: 'purple', name: getWkColorName('purple'), color: '#c084fc' }
+    ];
+  }
+  let wkCats = loadWkCats();
+  function saveWkCats() {
+    try { localStorage.setItem('b3p_wk_cats_v1', JSON.stringify(wkCats)); } catch(e) {}
+  }
+  function findWkCat(id) {
+    return wkCats.find(x => x.id === id) || null;
+  }
+  function rebuildColorLabels() {
+    Object.keys(colorLabels).forEach(k => delete colorLabels[k]);
+    wkCats.forEach(cat => { colorLabels[cat.id] = [cat.name, cat.color]; });
+  }
+  rebuildColorLabels();
+
+  function renderPaletteButtons() {
+    const pal = document.getElementById('colorPalette');
+    if (!pal) return;
+    pal.innerHTML = '';
+    wkCats.forEach(cat => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cp-btn' + (activeColor === cat.id ? ' active' : '');
+      b.dataset.c = cat.id;
+      b.style.background = cat.color;
+      b.style.color = '#0f172a';
+      b.textContent = cat.name || '이름 없음';
+      b.addEventListener('click', () => {
+        activeColor = cat.id;
+        pal.querySelectorAll('.cp-btn').forEach(x => x.classList.toggle('active', x === b));
+      });
+      pal.appendChild(b);
     });
+    const clr = document.createElement('button');
+    clr.type = 'button';
+    clr.className = 'cp-btn cp-none' + (activeColor === '' ? ' active' : '');
+    clr.dataset.c = '';
+    clr.textContent = '지우기';
+    clr.addEventListener('click', () => {
+      activeColor = '';
+      pal.querySelectorAll('.cp-btn').forEach(x => x.classList.toggle('active', x === clr));
+    });
+    pal.appendChild(clr);
+  }
+
+  function renderColorCatsEditor() {
+    const list = document.getElementById('colorCatsList');
+    if (!list) return;
+    list.innerHTML = '';
+    wkCats.forEach((cat, idx) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:6px;';
+      const colInp = document.createElement('input');
+      colInp.type = 'color';
+      colInp.value = /^#[0-9a-fA-F]{6}$/.test(cat.color) ? cat.color : '#38bdf8';
+      colInp.style.cssText = 'width:40px;height:36px;padding:2px;border-radius:6px;border:1px solid #475569;background:#0f172a;cursor:pointer;flex-shrink:0;';
+      colInp.addEventListener('input', () => {
+        cat.color = colInp.value;
+        saveWkCats();
+        rebuildColorLabels();
+        syncAllColorNames();
+        flashSaved();
+      });
+      const nmInp = document.createElement('input');
+      nmInp.type = 'text';
+      nmInp.value = cat.name;
+      nmInp.placeholder = '항목 이름 (예: 매장영업)';
+      nmInp.style.cssText = 'flex:1;min-height:36px;font-size:13.5px;font-weight:800;';
+      nmInp.addEventListener('input', () => {
+        cat.name = nmInp.value.trim() || '항목';
+        saveWkCats();
+        rebuildColorLabels();
+        syncAllColorNames();
+        flashSaved();
+      });
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-del';
+      delBtn.style.cssText = 'min-height:36px;padding:4px 10px;font-size:12.5px;flex-shrink:0;';
+      delBtn.textContent = '삭제';
+      delBtn.addEventListener('click', () => {
+        const delId = cat.id;
+        wkCats.splice(idx, 1);
+        if (activeColor === delId) activeColor = wkCats[0] ? wkCats[0].id : '';
+        saveWkCats();
+        rebuildColorLabels();
+        document.querySelectorAll('td.slot').forEach(td => {
+          if (td.dataset.c === delId) {
+            td.dataset.c = '';
+            td.className = 'slot';
+            td.style.backgroundColor = '';
+            const k = td.dataset.slot;
+            if (k) { try { localStorage.setItem(k, ''); } catch(e) {} }
+          }
+        });
+        renderColorCatsEditor();
+        syncAllColorNames();
+        flashSaved();
+      });
+      row.appendChild(colInp);
+      row.appendChild(nmInp);
+      row.appendChild(delBtn);
+      list.appendChild(row);
+    });
+  }
+
+  function syncAllColorNames() {
+    rebuildColorLabels();
+    renderPaletteButtons();
     document.querySelectorAll('td.slot').forEach(td => {
       const c = td.dataset.c || '';
+      const cat = findWkCat(c);
       const pb = td.querySelector('.wk-cell-paint');
-      if (pb) pb.textContent = c ? getWkColorName(c) : '색 터치';
+      if (cat) {
+        td.style.backgroundColor = cat.color;
+        if (pb) pb.textContent = cat.name;
+      } else {
+        td.style.backgroundColor = '';
+        if (pb) pb.textContent = '색 터치';
+      }
     });
     if (typeof renderColorSummary === 'function') renderColorSummary();
     if (window.__refreshDailyCatNames) window.__refreshDailyCatNames();
   }
+
   const toggleColorNamesBtn = document.getElementById('toggleColorNamesBtn');
   const colorNamesEditor = document.getElementById('colorNamesEditor');
   if (toggleColorNamesBtn && colorNamesEditor) {
     toggleColorNamesBtn.addEventListener('click', () => {
       const open = colorNamesEditor.style.display === 'none';
       colorNamesEditor.style.display = open ? 'block' : 'none';
-      toggleColorNamesBtn.textContent = open ? '✅ 수정 닫기' : '✏️ 5색 제목 수정';
+      toggleColorNamesBtn.textContent = open ? '✅ 관리 닫기' : '✏️ 항목 관리';
+      if (open) renderColorCatsEditor();
     });
   }
-  document.querySelectorAll('.cn-inp').forEach(inp => {
-    const c = inp.dataset.cn;
-    try { inp.value = getWkColorName(c); } catch(e) {}
-    inp.addEventListener('input', () => {
-      try { localStorage.setItem('b3p_wk_cname_' + c, inp.value.trim()); } catch(e) {}
+  const addColorCatBtn = document.getElementById('addColorCatBtn');
+  const EXTRA_COLORS = ['#facc15','#2dd4bf','#fb7185','#a78bfa','#84cc16','#60a5fa','#f97316'];
+  if (addColorCatBtn) {
+    addColorCatBtn.addEventListener('click', () => {
+      const newId = 'cat' + Date.now();
+      const newColor = EXTRA_COLORS[wkCats.length % EXTRA_COLORS.length];
+      wkCats.push({ id: newId, name: '새 항목', color: newColor });
+      saveWkCats();
+      renderColorCatsEditor();
       syncAllColorNames();
       flashSaved();
     });
-  });
+  }
   const wkTable = document.getElementById('weekTable');
   // Highlight today's weekday column (KST) in 주간5색
   const _nowKst = new Date(Date.now() + (9 * 60 + new Date().getTimezoneOffset()) * 60000);
@@ -1188,16 +1312,18 @@
   wkTable.innerHTML = headHtml;
 
   function renderColorSummary() {
-    const cnt = { pink: 0, orange: 0, green: 0, sky: 0, purple: 0 };
+    const cnt = {};
+    wkCats.forEach(cat => { cnt[cat.id] = 0; });
     document.querySelectorAll('td.slot').forEach(td => {
       const c = td.dataset.c || '';
       if (cnt[c] !== undefined) cnt[c]++;
     });
     const sumEl = document.getElementById('colorSummary');
-    sumEl.innerHTML = Object.keys(colorLabels).map(c => {
-      const [nm, bg] = colorLabels[c];
-      return `<span class="bar-pill" style="background:${bg}">${nm} ${cnt[c]}h</span>`;
-    }).join('');
+    if (sumEl) {
+      sumEl.innerHTML = wkCats.map(cat =>
+        `<span class="bar-pill" style="background:${cat.color};color:#0f172a;">${cat.name} ${cnt[cat.id]}h</span>`
+      ).join('');
+    }
   }
 
   let selWkDi = todayWkDi, selWkH = 7;
@@ -1246,31 +1372,34 @@
     const pInit = k.split('_');
     const di = Number(pInit[2]), h = Number(pInit[3]);
     const saved = getValOrSample(k);
-    if (saved && colorLabels[saved]) {
-      td.dataset.c = saved;
-      td.classList.add('slot-' + saved);
+    const savedCat = saved ? findWkCat(saved) : null;
+    if (savedCat) {
+      td.dataset.c = savedCat.id;
+      td.classList.add('slot-' + savedCat.id);
+      td.style.backgroundColor = savedCat.color;
     }
     let tInit = '';
     try { tInit = localStorage.getItem(`b3p_wk_txt_${di}_${h}`) || ''; } catch(e) {}
-    const WK_CYCLE = ['', 'pink', 'orange', 'green', 'sky', 'purple'];
-    const WK_LBL = { '': '색 터치', pink: getWkColorName('pink'), orange: getWkColorName('orange'), green: getWkColorName('green'), sky: getWkColorName('sky'), purple: getWkColorName('purple') };
-    td.innerHTML = `<div class="wk-cell-paint" title="눌러서 색 변경">${WK_LBL[saved || ''] || '색 터치'}</div><input type="text" class="wk-cell-inp" placeholder="계획" aria-label="${days[di]} ${String(h).padStart(2,'0')}시 계획">`;
+    td.innerHTML = `<div class="wk-cell-paint" title="눌러서 색 변경">${savedCat ? savedCat.name : '색 터치'}</div><input type="text" class="wk-cell-inp" placeholder="계획" aria-label="${days[di]} ${String(h).padStart(2,'0')}시 계획">`;
     const paintBar = td.querySelector('.wk-cell-paint');
     const cellInp = td.querySelector('.wk-cell-inp');
     if (tInit) cellInp.value = tInit;
 
     function applyWkColor(nextColor) {
+      const cat = nextColor ? findWkCat(nextColor) : null;
       td.className = 'slot';
-      if (nextColor && colorLabels[nextColor]) {
-        td.dataset.c = nextColor;
-        td.classList.add('slot-' + nextColor);
-        try { localStorage.setItem(k, nextColor); } catch(e) {}
+      if (cat) {
+        td.dataset.c = cat.id;
+        td.classList.add('slot-' + cat.id);
+        td.style.backgroundColor = cat.color;
+        try { localStorage.setItem(k, cat.id); } catch(e) {}
       } else {
         nextColor = '';
         td.dataset.c = '';
+        td.style.backgroundColor = '';
         try { localStorage.setItem(k, ''); } catch(e) {}
       }
-      paintBar.textContent = nextColor ? getWkColorName(nextColor) : '색 터치';
+      paintBar.textContent = cat ? cat.name : '색 터치';
       selectWkCell(di, h);
       renderColorSummary();
       if (window.__syncDailyFromWk) {
@@ -1280,9 +1409,10 @@
     }
     paintBar.addEventListener('click', (e) => {
       e.stopPropagation();
+      const cycle = ['', ...wkCats.map(x => x.id)];
       const cur = td.dataset.c || '';
-      const idx = WK_CYCLE.indexOf(cur);
-      const nextColor = WK_CYCLE[(idx + 1) % WK_CYCLE.length];
+      const idx = cycle.indexOf(cur);
+      const nextColor = cycle[(idx + 1) % cycle.length];
       applyWkColor(nextColor);
     });
     cellInp.addEventListener('focus', () => {
@@ -1299,9 +1429,10 @@
     });
     td.addEventListener('click', (e) => {
       if (e.target === cellInp) return;
+      const cycle = ['', ...wkCats.map(x => x.id)];
       const cur = td.dataset.c || '';
-      const idx = WK_CYCLE.indexOf(cur);
-      const nextColor = WK_CYCLE[(idx + 1) % WK_CYCLE.length];
+      const idx = cycle.indexOf(cur);
+      const nextColor = cycle[(idx + 1) % cycle.length];
       applyWkColor(nextColor);
     });
   });
