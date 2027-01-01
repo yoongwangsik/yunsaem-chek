@@ -152,12 +152,32 @@
     flex: 1; min-height: 36px; font-size: 13.5px; padding: 5px 8px;
   }
   td.slot {
-    font-size: 9.5px; line-height: 1.15; font-weight: 800; color: #f8fafc;
-    max-width: 56px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle;
-    padding: 2px 3px !important;
+    font-size: 10.5px; line-height: 1.15; font-weight: 800; color: #f8fafc;
+    min-width: 78px; vertical-align: top;
+    padding: 3px !important;
   }
   td.slot[class*="slot-"] { color: #0f172a; }
   td.slot.slot-sel { outline: 2.5px solid #fde047; outline-offset: -2px; }
+  .wk-cell-paint {
+    display: flex; align-items: center; justify-content: flex-end;
+    width: 100%; height: 14px; cursor: pointer;
+    border-radius: 3px; background: #ffffff18; margin-bottom: 2px;
+    font-size: 9px; padding: 0 3px; color: #cbd5e1;
+  }
+  td.slot[class*="slot-"] .wk-cell-paint { background: #00000018; color: #0f172a; }
+  .wk-cell-inp {
+    width: 100% !important; min-height: 28px !important;
+    padding: 2px 3px !important; margin: 0 !important;
+    font-size: 11px !important; font-weight: 700 !important;
+    line-height: 1.2 !important;
+    background: transparent !important; border: 1px dashed #64748b66 !important;
+    border-radius: 4px !important; color: #f8fafc !important;
+  }
+  td.slot[class*="slot-"] .wk-cell-inp {
+    color: #0f172a !important; border-color: #0f172a44 !important;
+  }
+  .wk-cell-inp::placeholder { color: #94a3b888; font-weight: 500; }
+  td.slot[class*="slot-"] .wk-cell-inp::placeholder { color: #0f172a66; }
   th.wk-today { background: #f59e0b !important; color: #0f172a !important; font-weight: 900 !important; }
   .daily-jump-btn {
     width: 100%; min-height: 36px; margin-bottom: 8px; border-radius: 8px;
@@ -576,7 +596,7 @@
 
     <div class="card">
       <h2>위클리 5색 컬러체크 (시간 칸 누르기)</h2>
-      <p class="hint">먼저 아래 색상을 고른 뒤, 시간표 칸을 누르면 해당 색으로 바로 칠해집니다.</p>
+      <p class="hint">위 색상을 고르고 칸 맨 위 작은 줄(🎨)을 누르면 색칠되고, 칸 안의 빈칸에 계획을 <b>직접 입력</b>할 수 있어요! (하루시간과 자동 연동)</p>
       <div class="color-palette" id="colorPalette">
         <button class="cp-btn cp-pink active" data-c="pink">분홍 주업무</button>
         <button class="cp-btn cp-orange" data-c="orange">주황 보조업무</button>
@@ -1130,13 +1150,13 @@
     }).join('');
   }
 
-  let selWkDi = 0, selWkH = 6;
+  let selWkDi = todayWkDi, selWkH = 7;
   const wkSelLbl = document.getElementById('wkSelLbl');
   const wkPlanInp = document.getElementById('wkPlanInp');
   function setWkCellText(td, txt) {
-    const clean = (txt || '').trim();
-    td.textContent = clean.length > 8 ? clean.slice(0, 8) + '…' : clean;
-    td.title = clean;
+    const clean = txt || '';
+    const inp = td.querySelector('.wk-cell-inp');
+    if (inp && document.activeElement !== inp) inp.value = clean;
   }
   function selectWkCell(di, h) {
     selWkDi = di; selWkH = h;
@@ -1173,21 +1193,21 @@
 
   document.querySelectorAll('td.slot').forEach(td => {
     const k = td.dataset.slot;
+    const pInit = k.split('_');
+    const di = Number(pInit[2]), h = Number(pInit[3]);
     const saved = getValOrSample(k);
     if (saved && colorLabels[saved]) {
       td.dataset.c = saved;
       td.classList.add('slot-' + saved);
     }
-    const pInit = k.split('_');
-    if (pInit.length === 4) {
-      try {
-        const tInit = localStorage.getItem(`b3p_wk_txt_${pInit[2]}_${pInit[3]}`) || '';
-        if (tInit) setWkCellText(td, tInit);
-      } catch(e) {}
-    }
-    td.addEventListener('click', () => {
-      const parts = k.split('_'); // b3p_wk_{di}_{h}
-      const di = Number(parts[2]), h = Number(parts[3]);
+    let tInit = '';
+    try { tInit = localStorage.getItem(`b3p_wk_txt_${di}_${h}`) || ''; } catch(e) {}
+    td.innerHTML = `<div class="wk-cell-paint" title="눌러서 색칠">🎨</div><input type="text" class="wk-cell-inp" placeholder="계획" aria-label="${days[di]} ${String(h).padStart(2,'0')}시 계획">`;
+    const paintBar = td.querySelector('.wk-cell-paint');
+    const cellInp = td.querySelector('.wk-cell-inp');
+    if (tInit) cellInp.value = tInit;
+
+    function paintCell() {
       td.className = 'slot';
       if (activeColor) {
         td.dataset.c = activeColor;
@@ -1197,13 +1217,32 @@
         td.dataset.c = '';
         try { localStorage.setItem(k, ''); } catch(e) {}
       }
-      try { setWkCellText(td, localStorage.getItem(`b3p_wk_txt_${di}_${h}`) || ''); } catch(e) {}
       selectWkCell(di, h);
       renderColorSummary();
       if (window.__syncDailyFromWk) {
         window.__syncDailyFromWk(di, h, activeColor || '');
       }
       flashSaved();
+    }
+    paintBar.addEventListener('click', (e) => {
+      e.stopPropagation();
+      paintCell();
+    });
+    cellInp.addEventListener('focus', () => {
+      selectWkCell(di, h);
+    });
+    cellInp.addEventListener('input', () => {
+      const txt = cellInp.value;
+      try { localStorage.setItem(`b3p_wk_txt_${di}_${h}`, txt); } catch(e) {}
+      if (selWkDi === di && selWkH === h && wkPlanInp) wkPlanInp.value = txt;
+      if (window.__syncDailyTextFromWk) {
+        window.__syncDailyTextFromWk(di, h, txt);
+      }
+      flashSaved();
+    });
+    td.addEventListener('click', (e) => {
+      if (e.target === cellInp) return;
+      paintCell();
     });
   });
   selectWkCell(todayWkDi, 7);
