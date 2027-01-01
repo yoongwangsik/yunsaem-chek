@@ -1261,7 +1261,19 @@
       wrap.innerHTML = '';
       items.forEach(it => {
         const row = document.createElement('div');
-        row.style.cssText = 'display:flex;align-items:center;gap:6px;margin-bottom:6px;';
+        row.style.cssText = 'background:#0b1220;border:1px solid #334155;border-radius:10px;padding:8px;margin-bottom:8px;';
+        const inp = document.createElement('textarea');
+        inp.value = it.text || '';
+        inp.placeholder = '실천 항목 입력';
+        inp.rows = 2;
+        inp.style.cssText = 'width:100%;min-height:48px;font-size:15px;line-height:1.4;resize:vertical;margin-bottom:6px;';
+        inp.addEventListener('input', () => {
+          const cur = getItems();
+          const f = cur.find(x => x.id === it.id);
+          if (f) { f.text = inp.value; saveItems(cur); flashSaved(); }
+        });
+        const actRow = document.createElement('div');
+        actRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;';
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'st-toggle';
@@ -1274,20 +1286,10 @@
           updateStatusTotals();
           flashSaved();
         });
-        const inp = document.createElement('input');
-        inp.type = 'text';
-        inp.value = it.text || '';
-        inp.placeholder = '실천 항목 입력';
-        inp.style.cssText = 'flex:1;min-height:40px;font-size:14px;';
-        inp.addEventListener('input', () => {
-          const cur = getItems();
-          const f = cur.find(x => x.id === it.id);
-          if (f) { f.text = inp.value; saveItems(cur); flashSaved(); }
-        });
         const del = document.createElement('button');
         del.type = 'button';
         del.className = 'btn-del';
-        del.style.cssText = 'min-height:40px;padding:4px 9px;font-size:12.5px;';
+        del.style.cssText = 'min-height:36px;padding:4px 12px;font-size:13px;';
         del.textContent = '삭제';
         del.addEventListener('click', () => {
           saveItems(getItems().filter(x => x.id !== it.id));
@@ -1296,9 +1298,10 @@
           updateStatusTotals();
           flashSaved();
         });
-        row.appendChild(btn);
+        actRow.appendChild(btn);
+        actRow.appendChild(del);
         row.appendChild(inp);
-        row.appendChild(del);
+        row.appendChild(actRow);
         wrap.appendChild(row);
       });
       updateStatusTotals();
