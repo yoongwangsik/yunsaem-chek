@@ -64,12 +64,12 @@
     white-space: nowrap;
   }
   nav.tabs {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 5px; margin-bottom: 0;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px; margin-bottom: 0;
     background: var(--bg); padding: 2px 0;
   }
   @media (min-width: 900px) {
-    nav.tabs { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+    nav.tabs { grid-template-columns: repeat(9, minmax(0, 1fr)); }
   }
   .mandala-grid {
     display: grid; grid-template-columns: repeat(9, minmax(0, 1fr));
@@ -424,6 +424,7 @@
       <button class="tab-btn" data-tab="month">월간·KPT</button>
       <button class="tab-btn" data-tab="weekly">주간5색</button>
       <button class="tab-btn" data-tab="edu">교육·자격</button>
+      <button class="tab-btn" data-tab="reading">독서</button>
     </nav>
 
     <section class="quote-banner" id="quoteBanner">
@@ -713,6 +714,33 @@
       <p class="hint">수료한 교육과 취득한 자격증을 한곳에 모아 두세요.</p>
       <div id="eduList"></div>
       <button class="btn-primary" id="addEduBtn">+ 교육 · 자격 항목 추가</button>
+    </div>
+  </section>
+
+  <!-- 9. 독서 & 이달의 추천 도서 -->
+  <section class="panel" id="panel-reading">
+    <div class="guide-box">
+      <b>📖 9. 독서 작성법</b> · 읽고 싶은 책을 담고, 한 줄 깨달음과 실천까지 챙겨요.<br>
+      ① 아래 <b>이달의 추천 도서</b>에서 마음에 드는 책의 <b>+ 내 목록에 담기</b>를 누르세요.<br>
+      ② <b>나의 독서 기록</b>에서 상태 <b>[ ○ 대기 | △ 실행중 | ✓ 완성 ]</b>과 핵심 실천 1줄을 남기면 상단 합계에도 자동 집계돼요!
+    </div>
+
+    <div class="card">
+      <h2>📚 이달의 추천 도서 (2027년 1월)</h2>
+      <p class="hint">목표 실천과 사업·건강 관리에 바로 도움 되는 3권이에요. 담기를 누르면 아래 내 기록으로 들어가요!</p>
+      <div id="recBooksWrap" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>📊 올해 독서 현황</h2>
+      <div id="readingStats" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>📖 나의 독서 기록</h2>
+      <p class="hint">책 제목·저자·기간·핵심 깨달음을 적고 <b>[ ○ | △ | ✓ ]</b>로 진행 상태를 체크하세요.</p>
+      <div id="myBooksWrap" style="display:flex;flex-direction:column;gap:10px;"></div>
+      <button type="button" class="btn-primary" id="addBookBtn" style="margin-top:10px;">+ 책 직접 추가</button>
     </div>
   </section>
   </div> <!-- /.detail-scroll -->
@@ -2195,6 +2223,229 @@
   })();
 
   mountPerLineChecklists();
+
+  // --- 독서 & 이달의 추천 도서 ---
+  (function initReadingTab() {
+    const recWrap = document.getElementById('recBooksWrap');
+    const myWrap = document.getElementById('myBooksWrap');
+    const statWrap = document.getElementById('readingStats');
+    const addBtn = document.getElementById('addBookBtn');
+    if (!recWrap || !myWrap) return;
+
+    const REC_BOOKS = [
+      {
+        title: '아주 작은 습관의 힘',
+        author: '제임스 클리어',
+        reason: '매일 1% 작은 루틴으로 건강·업무·생활 습관을 바꾸는 실전 안내서.'
+      },
+      {
+        title: '원씽 (The One Thing)',
+        author: '게리 켈러 · 제이 파파산',
+        reason: '여러 사업과 일을 벌이기보다 올해 가장 중요한 딱 1가지에 집중하는 법.'
+      },
+      {
+        title: '성공을 바인딩하라',
+        author: '강규형',
+        reason: '지금 쓰고 계신 윤샘 나의 꿈(사명·연간·주간 5색)의 뼈대가 되는 기록 습관서.'
+      }
+    ];
+
+    const STORE_KEY = 'b3p_reading_books_v1';
+    function loadBooks() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr;
+        }
+      } catch(e) {}
+      return [
+        {
+          id: 'bk1',
+          title: '성공을 바인딩하라',
+          author: '강규형',
+          status: 'run',
+          period: '2027.01 ~',
+          note: '주간 5색 기록으로 하루 시간을 내 편으로 만들기'
+        }
+      ];
+    }
+    let books = loadBooks();
+    function saveBooks() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(books)); } catch(e) {}
+    }
+
+    function renderReadingStats() {
+      let wait = 0, run = 0, done = 0;
+      books.forEach(b => {
+        if (b.status === 'run') run++;
+        else if (b.status === 'done') done++;
+        else wait++;
+      });
+      if (statWrap) {
+        statWrap.innerHTML =
+          `<span class="qstat-wait" style="font-size:13.5px;padding:5px 12px;">○ 읽을 책 ${wait}</span>` +
+          `<span class="qstat-tri" style="font-size:13.5px;padding:5px 12px;">△ 읽는 중 ${run}</span>` +
+          `<span class="qstat-chk" style="font-size:13.5px;padding:5px 12px;">✓ 완독 ${done}</span>`;
+      }
+    }
+
+    function renderRecBooks() {
+      recWrap.innerHTML = '';
+      REC_BOOKS.forEach(rb => {
+        const card = document.createElement('div');
+        card.style.cssText = 'background:#0b1220;border:1.5px solid #334155;border-radius:10px;padding:10px;';
+        card.innerHTML =
+          `<div style="font-size:15px;font-weight:900;color:#f8fafc;">${rb.title}</div>` +
+          `<div style="font-size:12.5px;color:#7dd3fc;font-weight:700;margin-top:2px;">저자: ${rb.author}</div>` +
+          `<div style="font-size:13px;color:#cbd5e1;margin-top:4px;line-height:1.4;">${rb.reason}</div>`;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.style.cssText = 'margin-top:8px;min-height:32px;padding:4px 12px;border-radius:8px;border:1.5px solid #10b981;background:#064e3b;color:#d1fae5;font-size:12.5px;font-weight:800;cursor:pointer;';
+        b.textContent = '+ 내 목록에 담기';
+        b.addEventListener('click', () => {
+          const dup = books.some(x => x.title === rb.title);
+          if (!dup) {
+            books.push({
+              id: 'bk' + Date.now(),
+              title: rb.title,
+              author: rb.author,
+              status: '',
+              period: '2027.01 ~',
+              note: ''
+            });
+            saveBooks();
+            renderMyBooks();
+            renderReadingStats();
+            updateStatusTotals();
+            flashSaved();
+          }
+          b.textContent = dup ? '이미 담겨 있어요!' : '✓ 목록에 담았어요!';
+          setTimeout(() => { b.textContent = '+ 내 목록에 담기'; }, 1400);
+        });
+        card.appendChild(b);
+        recWrap.appendChild(card);
+      });
+    }
+
+    function renderMyBooks() {
+      myWrap.innerHTML = '';
+      if (books.length === 0) {
+        myWrap.innerHTML = '<div style="font-size:13px;color:#94a3b8;padding:8px;">아직 담긴 책이 없어요. 위 추천 도서를 담거나 아래 버튼으로 직접 추가해 보세요!</div>';
+        return;
+      }
+      books.forEach((bk, idx) => {
+        const box = document.createElement('div');
+        box.style.cssText = 'background:#0b1220;border:1.5px solid #334155;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;';
+
+        const top = document.createElement('div');
+        top.style.cssText = 'display:flex;align-items:center;gap:6px;';
+        const titleInp = document.createElement('input');
+        titleInp.type = 'text';
+        titleInp.value = bk.title || '';
+        titleInp.placeholder = '책 제목';
+        titleInp.style.cssText = 'flex:1;min-height:36px;font-size:14.5px;font-weight:800;margin:0;';
+        titleInp.addEventListener('input', () => { bk.title = titleInp.value; saveBooks(); flashSaved(); });
+
+        const grp = document.createElement('div');
+        grp.className = 'chk-tri-group';
+        grp.dataset.st = bk.status || '';
+        const opts = [
+          ['', '○', 'active-wait', '읽을 책(대기)'],
+          ['run', '△', 'active-run', '읽는 중(실행중)'],
+          ['done', '✓', 'active-done', '완독(완성)']
+        ];
+        const sbtns = [];
+        function paint() {
+          grp.dataset.st = bk.status || '';
+          opts.forEach(([v, , cls], oi) => {
+            sbtns[oi].className = 'chk-cbtn' + ((bk.status || '') === v ? ' ' + cls : '');
+          });
+        }
+        opts.forEach(([v, sym, , ttl]) => {
+          const sb = document.createElement('button');
+          sb.type = 'button';
+          sb.className = 'chk-cbtn';
+          sb.textContent = sym;
+          sb.title = ttl;
+          sb.addEventListener('click', () => {
+            bk.status = v;
+            saveBooks();
+            paint();
+            renderReadingStats();
+            updateStatusTotals();
+            flashSaved();
+          });
+          sbtns.push(sb);
+          grp.appendChild(sb);
+        });
+        paint();
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-del';
+        delBtn.style.cssText = 'min-height:34px;padding:3px 8px;font-size:12px;flex-shrink:0;';
+        delBtn.textContent = '삭제';
+        delBtn.addEventListener('click', () => {
+          books.splice(idx, 1);
+          saveBooks();
+          renderMyBooks();
+          renderReadingStats();
+          updateStatusTotals();
+          flashSaved();
+        });
+
+        top.appendChild(titleInp);
+        top.appendChild(grp);
+        top.appendChild(delBtn);
+
+        const meta = document.createElement('div');
+        meta.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:6px;';
+        const authInp = document.createElement('input');
+        authInp.type = 'text';
+        authInp.value = bk.author || '';
+        authInp.placeholder = '저자';
+        authInp.style.cssText = 'min-height:34px;font-size:13px;margin:0;';
+        authInp.addEventListener('input', () => { bk.author = authInp.value; saveBooks(); flashSaved(); });
+        const perInp = document.createElement('input');
+        perInp.type = 'text';
+        perInp.value = bk.period || '';
+        perInp.placeholder = '기간 (예: 2027.01 ~ 01.20)';
+        perInp.style.cssText = 'min-height:34px;font-size:13px;margin:0;';
+        perInp.addEventListener('input', () => { bk.period = perInp.value; saveBooks(); flashSaved(); });
+        meta.appendChild(authInp);
+        meta.appendChild(perInp);
+
+        const noteInp = document.createElement('input');
+        noteInp.type = 'text';
+        noteInp.value = bk.note || '';
+        noteInp.placeholder = '핵심 깨달음 · 실천할 1가지';
+        noteInp.style.cssText = 'min-height:34px;font-size:13px;margin:0;';
+        noteInp.addEventListener('input', () => { bk.note = noteInp.value; saveBooks(); flashSaved(); });
+
+        box.appendChild(top);
+        box.appendChild(meta);
+        box.appendChild(noteInp);
+        myWrap.appendChild(box);
+      });
+    }
+
+    if (addBtn) {
+      addBtn.addEventListener('click', () => {
+        books.push({ id: 'bk' + Date.now(), title: '', author: '', status: '', period: '2027.01 ~', note: '' });
+        saveBooks();
+        renderMyBooks();
+        renderReadingStats();
+        updateStatusTotals();
+        flashSaved();
+      });
+    }
+
+    renderRecBooks();
+    renderMyBooks();
+    renderReadingStats();
+  })();
+
   updateStatusTotals();
 
   // Screen zoom controls (가- / 100% / 가+ & pinch)
