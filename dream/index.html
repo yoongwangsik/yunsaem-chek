@@ -397,6 +397,8 @@
       <h2>WOOP 방해 요소 대비 & 숫자 지표(OKR)</h2>
       <p class="hint">목표만 적지 않고 '방해될 것 1가지'와 '만약 ~하면 → ~한다'를 미리 정해 두면 실행률이 확 오릅니다.</p>
       <div id="woopWrap"></div>
+      <div id="woopCustomWrap"></div>
+      <button type="button" class="btn-primary" id="addWoopBtn" style="margin-top:8px;">+ 새 항목(일거리) 추가</button>
     </div>
   </section>
 
@@ -1209,6 +1211,102 @@
       flashSaved();
     });
   });
+
+  // Custom WOOP items (항목별 새로운 일거리 추가)
+  const woopCustomWrap = document.getElementById('woopCustomWrap');
+  const addWoopBtn = document.getElementById('addWoopBtn');
+  function getCustomWoopIds() {
+    try {
+      const raw = localStorage.getItem('b3p_wp_custom_ids');
+      if (raw) return JSON.parse(raw);
+    } catch(e) {}
+    return [];
+  }
+  function saveCustomWoopIds(arr) {
+    try { localStorage.setItem('b3p_wp_custom_ids', JSON.stringify(arr)); } catch(e) {}
+  }
+  function renderCustomWoop() {
+    if (!woopCustomWrap) return;
+    const ids = getCustomWoopIds();
+    woopCustomWrap.innerHTML = '';
+    ids.forEach(cid => {
+      const box = document.createElement('div');
+      box.style.cssText = 'background:#0b1220;border:1px solid #34d39988;border-radius:10px;padding:10px;margin-bottom:8px;';
+      const top = document.createElement('div');
+      top.style.cssText = 'display:flex;align-items:center;gap:6px;margin-bottom:6px;';
+      const titleInp = document.createElement('input');
+      titleInp.type = 'text';
+      titleInp.placeholder = '항목 이름 (예: 재정 · 홍보 · 신규 사업)';
+      titleInp.style.cssText = 'flex:1;min-height:38px;font-size:14.5px;font-weight:800;color:#6ee7b7;';
+      const tk = 'b3p_wp_c_' + cid + '_title';
+      try { const v = localStorage.getItem(tk); if (v !== null) titleInp.value = v; } catch(e) {}
+      titleInp.addEventListener('input', () => {
+        try { localStorage.setItem(tk, titleInp.value); flashSaved(); } catch(e) {}
+      });
+      const stBtn = document.createElement('button');
+      stBtn.type = 'button';
+      stBtn.className = 'st-toggle';
+      const sk = 'wp_c_' + cid;
+      applyStBtn(stBtn, getStatus(sk));
+      stBtn.addEventListener('click', () => {
+        const nv = ST_NEXT[getStatus(sk)] || '';
+        setStatus(sk, nv);
+        applyStBtn(stBtn, nv);
+        updateStatusTotals();
+        flashSaved();
+      });
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-del';
+      delBtn.style.cssText = 'min-height:36px;padding:4px 10px;font-size:12.5px;';
+      delBtn.textContent = '삭제';
+      delBtn.addEventListener('click', () => {
+        saveCustomWoopIds(getCustomWoopIds().filter(x => x !== cid));
+        ['title','w','o','ob','p'].forEach(f => {
+          try { localStorage.removeItem('b3p_wp_c_' + cid + '_' + f); } catch(e) {}
+        });
+        try { localStorage.removeItem('b3p_st_' + sk); } catch(e) {}
+        renderCustomWoop();
+        updateStatusTotals();
+        flashSaved();
+      });
+      top.appendChild(titleInp);
+      top.appendChild(stBtn);
+      top.appendChild(delBtn);
+      const grid = document.createElement('div');
+      grid.className = 'grid-2';
+      [
+        ['w', 'Wish · 숫자 지표 (예: 주 2회 고객 연락)'],
+        ['o', 'Outcome (이뤘을 때 좋은 모습)'],
+        ['ob', 'Obstacle (날 막을 방해 1가지)'],
+        ['p', 'Plan (만약 ~하면 → ~한다)']
+      ].forEach(([f, ph]) => {
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.placeholder = ph;
+        const fk = 'b3p_wp_c_' + cid + '_' + f;
+        try { const v = localStorage.getItem(fk); if (v !== null) inp.value = v; } catch(e) {}
+        inp.addEventListener('input', () => {
+          try { localStorage.setItem(fk, inp.value); flashSaved(); } catch(e) {}
+        });
+        grid.appendChild(inp);
+      });
+      box.appendChild(top);
+      box.appendChild(grid);
+      woopCustomWrap.appendChild(box);
+    });
+    updateStatusTotals();
+  }
+  if (addWoopBtn) {
+    addWoopBtn.addEventListener('click', () => {
+      const ids = getCustomWoopIds();
+      ids.push('w' + Date.now());
+      saveCustomWoopIds(ids);
+      renderCustomWoop();
+      flashSaved();
+    });
+  }
+  renderCustomWoop();
 
   updateStatusTotals();
 })();
