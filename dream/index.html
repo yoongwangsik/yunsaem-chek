@@ -152,26 +152,28 @@
     flex: 1; min-height: 36px; font-size: 13.5px; padding: 5px 8px;
   }
   td.slot {
-    font-size: 10.5px; line-height: 1.15; font-weight: 800; color: #f8fafc;
-    min-width: 78px; vertical-align: top;
-    padding: 3px !important;
+    font-size: 13.5px; line-height: 1.25; font-weight: 800; color: #f8fafc;
+    min-width: 104px; vertical-align: top;
+    padding: 4px !important;
   }
+  .wk th, .wk td.hr { font-size: 14px !important; font-weight: 900 !important; padding: 6px 5px !important; }
   td.slot[class*="slot-"] { color: #0f172a; }
   td.slot.slot-sel { outline: 2.5px solid #fde047; outline-offset: -2px; }
   .wk-cell-paint {
-    display: flex; align-items: center; justify-content: flex-end;
-    width: 100%; height: 14px; cursor: pointer;
-    border-radius: 3px; background: #ffffff18; margin-bottom: 2px;
-    font-size: 9px; padding: 0 3px; color: #cbd5e1;
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 26px; cursor: pointer;
+    border-radius: 5px; background: #ffffff22; margin-bottom: 4px;
+    font-size: 11.5px; font-weight: 800; padding: 0 4px; color: #e2e8f0;
+    user-select: none; -webkit-tap-highlight-color: transparent;
   }
-  td.slot[class*="slot-"] .wk-cell-paint { background: #00000018; color: #0f172a; }
+  td.slot[class*="slot-"] .wk-cell-paint { background: #00000022; color: #0f172a; }
   .wk-cell-inp {
-    width: 100% !important; min-height: 28px !important;
-    padding: 2px 3px !important; margin: 0 !important;
-    font-size: 11px !important; font-weight: 700 !important;
-    line-height: 1.2 !important;
-    background: transparent !important; border: 1px dashed #64748b66 !important;
-    border-radius: 4px !important; color: #f8fafc !important;
+    width: 100% !important; min-height: 36px !important;
+    padding: 4px 6px !important; margin: 0 !important;
+    font-size: 14.5px !important; font-weight: 800 !important;
+    line-height: 1.25 !important;
+    background: transparent !important; border: 1.5px dashed #64748b88 !important;
+    border-radius: 5px !important; color: #f8fafc !important;
   }
   td.slot[class*="slot-"] .wk-cell-inp {
     color: #0f172a !important; border-color: #0f172a44 !important;
@@ -1207,7 +1209,7 @@
     }
     let tInit = '';
     try { tInit = localStorage.getItem(`b3p_wk_txt_${di}_${h}`) || ''; } catch(e) {}
-    td.innerHTML = `<div class="wk-cell-paint" title="눌러서 색칠">🎨</div><input type="text" class="wk-cell-inp" placeholder="계획" aria-label="${days[di]} ${String(h).padStart(2,'0')}시 계획">`;
+    td.innerHTML = `<div class="wk-cell-paint" title="눌러서 색칠">🎨 색 터치</div><input type="text" class="wk-cell-inp" placeholder="계획" aria-label="${days[di]} ${String(h).padStart(2,'0')}시 계획">`;
     const paintBar = td.querySelector('.wk-cell-paint');
     const cellInp = td.querySelector('.wk-cell-inp');
     if (tInit) cellInp.value = tInit;
