@@ -64,12 +64,12 @@
     white-space: nowrap;
   }
   nav.tabs {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px; margin-bottom: 0;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px; margin-bottom: 0;
     background: var(--bg); padding: 2px 0;
   }
   @media (min-width: 900px) {
-    nav.tabs { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+    nav.tabs { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   }
   .mandala-grid {
     display: grid; grid-template-columns: repeat(9, minmax(0, 1fr));
@@ -385,7 +385,6 @@
       <button class="tab-btn" data-tab="w12">12주·WOOP</button>
       <button class="tab-btn" data-tab="month">월간·KPT</button>
       <button class="tab-btn" data-tab="weekly">주간5색</button>
-      <button class="tab-btn" data-tab="daily">하루시간</button>
       <button class="tab-btn" data-tab="edu">교육·자격</button>
     </nav>
 
@@ -623,7 +622,7 @@
           <input type="text" class="cn-inp" data-cn="purple" placeholder="보라 제목 (예: 인맥)" style="border-left:6px solid var(--purple);min-height:36px;font-size:13.5px;font-weight:800;">
         </div>
       </div>
-      <p class="hint">칸 안의 <b>색 터치</b>를 누를 때마다 색이 바뀌고, <b>계획</b> 칸에 직접 글씨를 쓸 수 있어요! (하루시간과 자동 연동)</p>
+      <p class="hint">칸 안의 <b>색 터치</b>를 누를 때마다 색이 바뀌고, <b>계획</b> 칸에 직접 글씨를 쓸 수 있어요!</p>
       <div class="color-palette" id="colorPalette">
         <button class="cp-btn cp-pink active" data-c="pink">분홍 주업무</button>
         <button class="cp-btn cp-orange" data-c="orange">주황 보조업무</button>
@@ -634,30 +633,16 @@
       </div>
       <div class="wk-editor" id="wkEditor">
         <span class="wk-editor-lbl" id="wkSelLbl">칸 선택</span>
-        <input type="text" id="wkPlanInp" placeholder="시간표 칸을 누르고 계획을 적으세요 (하루시간과 자동 연동!)">
+        <input type="text" id="wkPlanInp" placeholder="시간표 칸을 누르고 계획을 적으세요 (자동 저장)">
       </div>
       <div class="week-scroll">
         <table class="wk" id="weekTable"></table>
       </div>
       <div class="bar-summary" id="colorSummary"></div>
     </div>
-  </section>
-
-  <!-- 하루 시간 계획표 -->
-  <section class="panel" id="panel-daily">
-    <div class="guide-box">
-      <b>📖 하루 시간 계획표 작성법</b> · 매일 아침 1분만 적어 하루를 내 편으로 만들어요.<br>
-      ① 날짜와 근무 유형(<b>일반 날 · 야간·격일 · 휴무·충전</b>)을 고르세요.<br>
-      ② <b>오늘의 핵심 3가지</b>만 먼저 적고, 아래 <b>05:00~23:00 시간표</b>에 할 일과 색(5색)을 채우세요.<br>
-      ③ 시작하면 <b>△ 실행중</b>, 끝내면 <b>✓ 완성</b>을 눌러 상단 합계를 확인하세요!
-      <details><summary>💡 따라 적기 예시 보기</summary>
-        <div class="ex-text">• 핵심 3가지: ① 신규 고객 2명 안부 ② 주 3회 걷기 40분 ③ 저녁 11시 전 취침
-• 05:00 [여유] 기상·말씀·기도 / 06:00 [업무] 매장 오픈·준비 / 14:00 [자기계발] 독서 20분</div>
-      </details>
-    </div>
 
     <div class="card">
-      <h2>하루 시간 계획표 (05:00 ~ 23:00)</h2>
+      <h2>오늘의 핵심 3가지 & 하루 체크</h2>
       <div class="daily-nav">
         <button type="button" id="dailyPrevBtn">◀</button>
         <input type="date" id="dailyDateInp">
@@ -669,19 +654,8 @@
         <button type="button" class="daily-mode-btn" data-mode="night">야간·격일</button>
         <button type="button" class="daily-mode-btn" data-mode="rest">휴무·충전</button>
       </div>
-      <div class="daily-sum" id="dailySummary">이 날 기록: △ 실행중 0 · ✓ 완성 0</div>
-      <button type="button" class="daily-jump-btn" id="dailyJumpWkBtn">📊 주간5색에서 이 요일 칸 바로 보기</button>
-
-      <label class="fld" style="margin-top:4px;">오늘의 핵심 3가지 (꼭 끝낼 일)</label>
+      <div class="daily-sum" id="dailySummary">이 날 핵심 체크: △ 실행중 0 · ✓ 완성 0</div>
       <div id="dailyTop3Wrap"></div>
-    </div>
-
-    <div class="card">
-      <h2>시간대별 일정</h2>
-      <p class="hint">5색 분류(업무·가정·자기계발·여유·약속)를 고르면 왼쪽 색줄이 자동으로 바뀌어요.</p>
-      <div id="dailySlotsWrap"></div>
-      <div id="dailyCustomWrap"></div>
-      <button type="button" class="btn-primary" id="addDailySlotBtn" style="margin-top:8px;">+ 새 일정(시간) 추가</button>
     </div>
 
     <div class="card">
@@ -1642,7 +1616,7 @@
     const customWrap = document.getElementById('dailyCustomWrap');
     const addBtn = document.getElementById('addDailySlotBtn');
     const memoInp = document.getElementById('dailyMemoInp');
-    if (!dateInp || !slotsWrap) return;
+    if (!dateInp || !top3Wrap) return;
 
     function kstTodayStr() {
       const now = new Date();
@@ -1707,9 +1681,7 @@
       });
       if (sumEl) {
         const di = dateToDayIdx(curDate);
-        sumEl.textContent = `🔄 주간5색 양방향 연동 (${DAY_NAMES[di]}요일) · △ 실행중 ${tri} · ✓ 완성 ${chk}`;
-        const jmp = document.getElementById('dailyJumpWkBtn');
-        if (jmp) jmp.textContent = `📊 주간5색에서 ${DAY_NAMES[di]}요일 칸 바로 보기`;
+        sumEl.textContent = `${DAY_NAMES[di]}요일 핵심 체크 · △ 실행중 ${tri} · ✓ 완성 ${chk}`;
       }
     }
 
@@ -1830,7 +1802,8 @@
         top3Wrap.appendChild(row);
       });
 
-      // Hourly 05:00 ~ 23:00
+      // Hourly 05:00 ~ 23:00 (only if standalone daily list exists)
+      if (slotsWrap) {
       slotsWrap.innerHTML = '';
       HOURS.forEach(h => {
         const hh = h.slice(0, 2);
@@ -1871,8 +1844,10 @@
         row.appendChild(inp);
         slotsWrap.appendChild(row);
       });
+      }
 
       // Custom added slots
+      if (customWrap) {
       customWrap.innerHTML = '';
       getCustomDailyIds(curDate).forEach(cid => {
         const row = document.createElement('div');
@@ -1924,6 +1899,7 @@
         row.appendChild(inp);
         customWrap.appendChild(row);
       });
+      }
 
       // Memo
       try { memoInp.value = localStorage.getItem(`b3p_dy_${curDate}_memo`) || ''; } catch(e) {}
@@ -1940,6 +1916,7 @@
     prevBtn.addEventListener('click', () => { curDate = shiftDate(curDate, -1); dateInp.value = curDate; renderDay(); });
     nextBtn.addEventListener('click', () => { curDate = shiftDate(curDate, 1); dateInp.value = curDate; renderDay(); });
     todayBtn.addEventListener('click', () => { curDate = kstTodayStr(); dateInp.value = curDate; renderDay(); });
+    if (addBtn) {
     addBtn.addEventListener('click', () => {
       const ids = getCustomDailyIds(curDate);
       ids.push('d' + Date.now());
@@ -1947,6 +1924,7 @@
       renderDay();
       flashSaved();
     });
+    }
 
     const dailyJumpWkBtn = document.getElementById('dailyJumpWkBtn');
     if (dailyJumpWkBtn) {
