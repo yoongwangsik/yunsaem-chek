@@ -23,36 +23,50 @@
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0;
-    height: auto; min-height: 100%;
-    overflow-x: hidden; overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-y;
+    height: 100%; height: 100dvh;
+    overflow: hidden;
     background: var(--bg); color: var(--text);
     font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
     font-size: 15px; line-height: 1.45;
   }
   .wrap {
     max-width: 960px; margin: 0 auto;
-    padding: 12px 12px calc(32px + env(safe-area-inset-bottom));
+    height: 100%; height: 100dvh;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    padding: 8px 12px 0;
+  }
+  .fixed-top {
+    flex-shrink: 0;
+    background: var(--bg);
+    z-index: 20;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #334155;
+  }
+  .detail-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    padding: 10px 0 calc(36px + env(safe-area-inset-bottom));
   }
   header {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; margin-bottom: 10px;
+    gap: 8px; margin-bottom: 6px;
   }
-  .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
-  .brand p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .brand h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
+  .brand p { margin: 1px 0 0; font-size: 12px; color: var(--muted); }
   .save-badge {
     font-size: 12px; font-weight: 700; color: #052e16;
-    background: #6ee7b7; padding: 5px 10px; border-radius: 999px;
+    background: #6ee7b7; padding: 4px 10px; border-radius: 999px;
     white-space: nowrap;
   }
   nav.tabs {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px; margin-bottom: 12px;
-    background: var(--bg); padding: 6px 0;
-  }
-  @media (min-width: 640px) {
-    nav.tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px; margin-bottom: 0;
+    background: var(--bg); padding: 2px 0;
   }
   @media (min-width: 900px) {
     nav.tabs { grid-template-columns: repeat(8, minmax(0, 1fr)); }
@@ -255,14 +269,28 @@
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <div class="brand">
-      <h1>윤샘 나의 꿈</h1>
-      <p>입력하는 즉시 자동 저장돼요</p>
-    </div>
-    <div class="save-badge" id="saveBadge">자동 저장</div>
-  </header>
+  <div class="fixed-top">
+    <header>
+      <div class="brand">
+        <h1>윤샘 나의 꿈</h1>
+        <p>입력하는 즉시 자동 저장돼요</p>
+      </div>
+      <div class="save-badge" id="saveBadge">자동 저장</div>
+    </header>
 
+    <nav class="tabs" id="mainTabs">
+      <button class="tab-btn active" data-tab="mission">사명·꿈</button>
+      <button class="tab-btn" data-tab="mandala">만다라트</button>
+      <button class="tab-btn" data-tab="five">5개년</button>
+      <button class="tab-btn" data-tab="year2027">2027년</button>
+      <button class="tab-btn" data-tab="w12">12주·WOOP</button>
+      <button class="tab-btn" data-tab="month">월간·KPT</button>
+      <button class="tab-btn" data-tab="weekly">주간5색</button>
+      <button class="tab-btn" data-tab="edu">교육·자격</button>
+    </nav>
+  </div>
+
+  <div class="detail-scroll" id="detailScroll">
   <section class="quote-banner" id="quoteBanner">
     <div class="quote-top">
       <span class="quote-badge">🌍 세계 유명 실천 명언</span>
@@ -275,17 +303,6 @@
       <span class="qstat-chk" id="statChk">✓ 완성 0</span>
     </div>
   </section>
-
-  <nav class="tabs" id="mainTabs">
-    <button class="tab-btn active" data-tab="mission">사명·꿈</button>
-    <button class="tab-btn" data-tab="mandala">만다라트</button>
-    <button class="tab-btn" data-tab="five">5개년</button>
-    <button class="tab-btn" data-tab="year2027">2027년</button>
-    <button class="tab-btn" data-tab="w12">12주·WOOP</button>
-    <button class="tab-btn" data-tab="month">월간·KPT</button>
-    <button class="tab-btn" data-tab="weekly">주간5색</button>
-    <button class="tab-btn" data-tab="edu">교육·자격</button>
-  </nav>
 
   <!-- 1. 사명·버킷리스트 -->
   <section class="panel active" id="panel-mission">
@@ -553,6 +570,7 @@
       <button class="btn-primary" id="addEduBtn">+ 교육 · 자격 항목 추가</button>
     </div>
   </section>
+  </div> <!-- /.detail-scroll -->
 </div>
 
 <script>
@@ -570,6 +588,8 @@
   function openTab(name) {
     tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+    const ds = document.getElementById('detailScroll');
+    if (ds) ds.scrollTop = 0;
     try { sessionStorage.setItem('b3p_tab', name); } catch(e) {}
   }
   tabBtns.forEach(b => b.addEventListener('click', () => openTab(b.dataset.tab)));
