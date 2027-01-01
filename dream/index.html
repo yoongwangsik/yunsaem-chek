@@ -404,6 +404,12 @@
       <textarea data-k="b3p_y_kw" id="y_kw"></textarea>
     </div>
     <div id="annualAreasWrap"></div>
+    <div class="card">
+      <h2>✅ 2027 년간 실천 항목 체크</h2>
+      <p class="hint">항목을 눌러 **`○ 대기 → △ 실행중 → ✓ 완성`**으로 표시하고, 자유롭게 수정·추가하세요.</p>
+      <div id="chkYearList"></div>
+      <button type="button" class="btn-primary" id="addChkYearBtn" style="margin-top:6px;">+ 년간 실천 항목 추가</button>
+    </div>
   </section>
 
   <!-- 4. 월간·분기 계획 -->
@@ -427,6 +433,12 @@
       <h2>분기별 KPT 3줄 회고</h2>
       <p class="hint">K(계속할 것) · P(아쉬웠던 것) · T(다음 분기 바꿀 1가지)</p>
       <div id="kptWrap"></div>
+    </div>
+    <div class="card">
+      <h2>✅ 월간 실천 항목 체크</h2>
+      <p class="hint">이번 달 꼭 해낼 실천 항목을 적고 **`△ 실행중 / ✓ 완성`**으로 챙기세요.</p>
+      <div id="chkMonthList"></div>
+      <button type="button" class="btn-primary" id="addChkMonthBtn" style="margin-top:6px;">+ 월간 실천 항목 추가</button>
     </div>
   </section>
 
@@ -483,6 +495,12 @@
         <table class="wk" id="weekTable"></table>
       </div>
       <div class="bar-summary" id="colorSummary"></div>
+    </div>
+    <div class="card">
+      <h2>✅ 주간 실천 항목 체크</h2>
+      <p class="hint">이번 주에 직접 움직일 행동을 적고 **`△ 실행중 / ✓ 완성`**으로 체크하세요.</p>
+      <div id="chkWeekList"></div>
+      <button type="button" class="btn-primary" id="addChkWeekBtn" style="margin-top:6px;">+ 주간 실천 항목 추가</button>
     </div>
   </section>
 
@@ -602,7 +620,10 @@
       ? 'background:#0c4a6e33;border:1px solid #38bdf866;border-radius:10px;padding:10px;margin-bottom:8px;'
       : 'background:#0b1220;border:1px solid #334155;border-radius:10px;padding:8px;margin-bottom:6px;';
     div.innerHTML = `
-      <div style="font-size:14px;font-weight:800;color:${isQ ? '#38bdf8' : '#cbd5e1'};margin-bottom:4px;">${label}</div>
+      <div class="fld-row" style="margin-bottom:4px;">
+        <div style="font-size:14px;font-weight:800;color:${isQ ? '#38bdf8' : '#cbd5e1'};">${label}</div>
+        <button type="button" class="st-toggle" data-stkey="mo_${id}">○ 대기</button>
+      </div>
       <div class="grid-2">
         <textarea data-k="b3p_mo_${id}_biz" placeholder="일 · 사업 핵심" style="min-height:52px;"></textarea>
         <textarea data-k="b3p_mo_${id}_pri" placeholder="개인 · 건강 · 가정" style="min-height:52px;"></textarea>
@@ -672,7 +693,10 @@
     const box = document.createElement('div');
     box.style.cssText = 'background:#0b1220;border:1px solid #334155;border-radius:10px;padding:10px;margin-bottom:8px;';
     box.innerHTML = `
-      <div style="font-size:14px;font-weight:800;color:#6ee7b7;margin-bottom:6px;">${lbl}</div>
+      <div class="fld-row" style="margin-bottom:6px;">
+        <div style="font-size:14px;font-weight:800;color:#6ee7b7;">${lbl}</div>
+        <button type="button" class="st-toggle" data-stkey="wp_${id}">○ 대기</button>
+      </div>
       <div class="grid-2">
         <input type="text" data-k="b3p_wp_${id}_w" placeholder="Wish · 숫자 지표 (예: 주 3회 40분 걷기)">
         <input type="text" data-k="b3p_wp_${id}_o" placeholder="Outcome (이뤘을 때 좋은 모습)">
@@ -689,7 +713,10 @@
     const div = document.createElement('div');
     div.style.cssText = 'background:#0b1220;border:1px solid #334155;border-radius:10px;padding:8px;margin-bottom:8px;';
     div.innerHTML = `
-      <div style="font-size:14px;font-weight:800;color:#38bdf8;margin-bottom:4px;">${q} 회고</div>
+      <div class="fld-row" style="margin-bottom:4px;">
+        <div style="font-size:14px;font-weight:800;color:#38bdf8;">${q} 회고</div>
+        <button type="button" class="st-toggle" data-stkey="kpt_${q}">○ 대기</button>
+      </div>
       <div class="grid-2">
         <textarea data-k="b3p_kpt_${q}_k" placeholder="Keep · 계속할 것" style="min-height:48px;"></textarea>
         <textarea data-k="b3p_kpt_${q}_p" placeholder="Problem · 아쉬웠던 것" style="min-height:48px;"></textarea>
@@ -1148,6 +1175,106 @@
     });
     row.appendChild(btn);
   });
+  // Wire all explicit [data-stkey] toggle buttons (월간 Q1~Q4/1~12월, WOOP, KPT)
+  document.querySelectorAll('.st-toggle[data-stkey]').forEach(btn => {
+    const key = btn.dataset.stkey;
+    applyStBtn(btn, getStatus(key));
+    btn.addEventListener('click', () => {
+      const nv = ST_NEXT[getStatus(key)] || '';
+      setStatus(key, nv);
+      applyStBtn(btn, nv);
+      updateStatusTotals();
+      flashSaved();
+    });
+  });
+
+  // --- Action checklists (년간 / 월간 / 주간 실천 항목) ---
+  function mountActionChecklist(scope, listId, addBtnId, defaults) {
+    const wrap = document.getElementById(listId);
+    const addBtn = document.getElementById(addBtnId);
+    if (!wrap || !addBtn) return;
+    const idsKey = 'b3p_chk_ids_' + scope;
+    function getItems() {
+      try {
+        const raw = localStorage.getItem(idsKey);
+        if (raw) return JSON.parse(raw);
+      } catch(e) {}
+      return defaults.map((t, i) => ({ id: scope + (i + 1), text: t }));
+    }
+    function saveItems(arr) {
+      try { localStorage.setItem(idsKey, JSON.stringify(arr)); } catch(e) {}
+    }
+    function render() {
+      const items = getItems();
+      wrap.innerHTML = '';
+      items.forEach(it => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;gap:6px;margin-bottom:6px;';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'st-toggle';
+        const stKey = 'chk_' + it.id;
+        applyStBtn(btn, getStatus(stKey));
+        btn.addEventListener('click', () => {
+          const nv = ST_NEXT[getStatus(stKey)] || '';
+          setStatus(stKey, nv);
+          applyStBtn(btn, nv);
+          updateStatusTotals();
+          flashSaved();
+        });
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.value = it.text || '';
+        inp.placeholder = '실천 항목 입력';
+        inp.style.cssText = 'flex:1;min-height:40px;font-size:14px;';
+        inp.addEventListener('input', () => {
+          const cur = getItems();
+          const f = cur.find(x => x.id === it.id);
+          if (f) { f.text = inp.value; saveItems(cur); flashSaved(); }
+        });
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn-del';
+        del.style.cssText = 'min-height:40px;padding:4px 9px;font-size:12.5px;';
+        del.textContent = '삭제';
+        del.addEventListener('click', () => {
+          saveItems(getItems().filter(x => x.id !== it.id));
+          try { localStorage.removeItem('b3p_st_' + stKey); } catch(e) {}
+          render();
+          updateStatusTotals();
+          flashSaved();
+        });
+        row.appendChild(btn);
+        row.appendChild(inp);
+        row.appendChild(del);
+        wrap.appendChild(row);
+      });
+      updateStatusTotals();
+    }
+    addBtn.addEventListener('click', () => {
+      const cur = getItems();
+      cur.push({ id: scope + '_' + Date.now(), text: '' });
+      saveItems(cur);
+      render();
+      flashSaved();
+    });
+    render();
+  }
+  mountActionChecklist('yr', 'chkYearList', 'addChkYearBtn', [
+    '윤샘내몸체크 앱 안정화 및 첫 100명 초대·상담 운영',
+    '주 3회 40분 걷기 & 정기 건강검진 챙기기',
+    '월 2권 독서 · 성경 말씀 습관 꾸준히 유지하기'
+  ]);
+  mountActionChecklist('mo', 'chkMonthList', 'addChkMonthBtn', [
+    '이번 달 핵심 목표 2가지 점검 및 KPT 3줄 회고 쓰기',
+    '잠재·기존 고객 안부 문자 및 초대 메시지 발송',
+    '가족·지인에게 먼저 따뜻한 안부 전하기'
+  ]);
+  mountActionChecklist('wk', 'chkWeekList', 'addChkWeekBtn', [
+    '월·수·금 저녁 40분 걷기 실천',
+    '매일 기상 후 말씀·기도 15분',
+    '하루 1명 고객 안부·상담 기록 남기기'
+  ]);
   updateStatusTotals();
 })();
 </script>
