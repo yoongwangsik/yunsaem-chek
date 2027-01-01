@@ -129,11 +129,11 @@
     background: #0b1220; border: 1px solid var(--line); border-left: 5px solid #475569;
     border-radius: 9px; padding: 7px 8px; margin-bottom: 6px;
   }
-  .daily-row.c-r { border-left-color: var(--r); }
-  .daily-row.c-y { border-left-color: var(--y); }
-  .daily-row.c-g { border-left-color: var(--g); }
-  .daily-row.c-b { border-left-color: var(--b); }
-  .daily-row.c-p { border-left-color: var(--p); }
+  .daily-row.c-r { border-left-color: var(--pink); }
+  .daily-row.c-y { border-left-color: var(--orange); }
+  .daily-row.c-g { border-left-color: var(--green); }
+  .daily-row.c-b { border-left-color: var(--sky); }
+  .daily-row.c-p { border-left-color: var(--purple); }
   .daily-row-top { display: flex; align-items: center; gap: 6px; }
   .daily-time { font-size: 13px; font-weight: 900; color: #7dd3fc; min-width: 48px; }
   .daily-time-inp { width: 72px !important; min-height: 32px !important; padding: 3px 6px !important; font-size: 12.5px !important; }
@@ -1106,6 +1106,10 @@
         try { localStorage.setItem(k, ''); } catch(e) {}
       }
       renderColorSummary();
+      const parts = k.split('_'); // b3p_wk_{di}_{h}
+      if (parts.length === 4 && window.__syncDailyFromWk) {
+        window.__syncDailyFromWk(Number(parts[2]), Number(parts[3]), activeColor || '');
+      }
       flashSaved();
     });
   });
@@ -1427,12 +1431,20 @@
     }
     const CATS = [
       ['', '색 선택'],
-      ['r', '🔴 업무'],
-      ['y', '🟡 가정'],
-      ['g', '🟢 자기계발'],
-      ['b', '🔵 여유'],
-      ['p', '🟣 약속']
+      ['r', '💗 분홍·업무'],
+      ['y', '🧡 주황·가정'],
+      ['g', '💚 연두·자기계발'],
+      ['b', '💙 하늘·여유'],
+      ['p', '💜 보라·약속']
     ];
+    const WK_TO_DAILY = { pink: 'r', orange: 'y', green: 'g', sky: 'b', purple: 'p' };
+    const DAILY_TO_WK = { r: 'pink', y: 'orange', g: 'green', b: 'sky', p: 'purple' };
+    const DAY_NAMES = ['월','화','수','목','금','토','일'];
+    function dateToDayIdx(ds) {
+      const [y, m, d] = ds.split('-').map(Number);
+      const jsDay = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0=Sun
+      return (jsDay + 6) % 7; // 0=Mon..6=Sun
+    }
     const HOURS = Array.from({ length: 19 }, (_, i) => String(i + 5).padStart(2, '0') + ':00');
     let curDate = kstTodayStr();
     dateInp.value = curDate;
@@ -1458,7 +1470,10 @@
         if (v === 'tri') tri++;
         else if (v === 'chk') chk++;
       });
-      if (sumEl) sumEl.textContent = `이 날 기록: △ 실행중 ${tri} · ✓ 완성 ${chk}`;
+      if (sumEl) {
+        const di = dateToDayIdx(curDate);
+        sumEl.textContent = `🔄 주간5색 양방향 연동 (${DAY_NAMES[di]}요일) · △ 실행중 ${tri} · ✓ 완성 ${chk}`;
+      }
     }
 
     function renderModes() {
@@ -1476,7 +1491,7 @@
       });
     });
 
-    function makeCatSelect(storageKey, rowEl) {
+    function makeCatSelect(storageKey, rowEl, syncHourNum) {
       const sel = document.createElement('select');
       sel.className = 'daily-cat';
       CATS.forEach(([val, lbl]) => {
@@ -1485,17 +1500,47 @@
         sel.appendChild(o);
       });
       let cur = '';
-      try { cur = localStorage.getItem(storageKey) || ''; } catch(e) {}
+      if (syncHourNum !== undefined) {
+        const di = dateToDayIdx(curDate);
+        const wkVal = getValOrSample(`b3p_wk_${di}_${syncHourNum}`);
+        if (wkVal && WK_TO_DAILY[wkVal]) {
+          cur = WK_TO_DAILY[wkVal];
+        } else {
+          try { cur = localStorage.getItem(storageKey) || ''; } catch(e) {}
+        }
+      } else {
+        try { cur = localStorage.getItem(storageKey) || ''; } catch(e) {}
+      }
       sel.value = cur;
       if (cur) rowEl.classList.add('c-' + cur);
       sel.addEventListener('change', () => {
         CATS.forEach(([val]) => { if (val) rowEl.classList.remove('c-' + val); });
         if (sel.value) rowEl.classList.add('c-' + sel.value);
         try { localStorage.setItem(storageKey, sel.value); } catch(e) {}
+        if (syncHourNum !== undefined) {
+          const di = dateToDayIdx(curDate);
+          const wkKey = `b3p_wk_${di}_${syncHourNum}`;
+          const wkColor = DAILY_TO_WK[sel.value] || '';
+          try { localStorage.setItem(wkKey, wkColor); } catch(e) {}
+          const td = document.querySelector(`td.slot[data-slot="${wkKey}"]`);
+          if (td) {
+            td.className = 'slot';
+            if (wkColor) { td.dataset.c = wkColor; td.classList.add('slot-' + wkColor); }
+            else { td.dataset.c = ''; }
+            renderColorSummary();
+          }
+        }
         flashSaved();
       });
       return sel;
     }
+    window.__syncDailyFromWk = function(di, h, wkColor) {
+      if (dateToDayIdx(curDate) !== di) return;
+      const hh = String(h).padStart(2, '0');
+      const dColor = WK_TO_DAILY[wkColor] || '';
+      try { localStorage.setItem(`b3p_dy_${curDate}_c${hh}`, dColor); } catch(e) {}
+      renderDay();
+    };
 
     function makeStBtn(stKey) {
       const btn = document.createElement('button');
@@ -1552,7 +1597,7 @@
         const tm = document.createElement('span');
         tm.className = 'daily-time';
         tm.textContent = h;
-        const sel = makeCatSelect(`b3p_dy_${curDate}_c${hh}`, row);
+        const sel = makeCatSelect(`b3p_dy_${curDate}_c${hh}`, row, Number(hh));
         const stBtn = makeStBtn(`dy_${curDate}_h${hh}`);
         top.appendChild(tm);
         top.appendChild(sel);
