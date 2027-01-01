@@ -93,10 +93,10 @@
   .wk12-chk { width: 28px; height: 28px; cursor: pointer; background: var(--card2); border-radius: 5px; user-select: none; font-weight: 800; }
   .wk12-chk.on { background: var(--accent); color: #022c22; }
   .tab-btn {
-    min-height: 36px; padding: 5px 4px;
+    min-height: 42px; padding: 6px 4px;
     background: var(--card); color: var(--text);
     border: 1px solid var(--line); border-radius: 10px;
-    font-size: 13.5px; font-weight: 800; cursor: pointer;
+    font-size: 15.5px; font-weight: 900; cursor: pointer;
     transition: background 0.15s, border-color 0.15s;
   }
   .daily-nav {
@@ -417,7 +417,7 @@
 
     <nav class="tabs" id="mainTabs">
       <button class="tab-btn active" data-tab="mission">사명·꿈</button>
-      <button class="tab-btn" data-tab="mandala">만다라트</button>
+      <button class="tab-btn" data-tab="overview">한눈에</button>
       <button class="tab-btn" data-tab="five">5개년</button>
       <button class="tab-btn" data-tab="year2027">2027년</button>
       <button class="tab-btn" data-tab="w12">12주·WOOP</button>
@@ -486,26 +486,12 @@
     </div>
   </section>
 
-  <!-- 2. 만다라트 9x9 -->
-  <section class="panel" id="panel-mandala">
+  <!-- 2. 한눈에 요약 대시보드 -->
+  <section class="panel" id="panel-overview">
     <div class="guide-box">
-      <b>📖 2. 만다라트 9×9 작성법</b> · 오타니 쇼헤이식 한 장 요약표예요.<br>
-      ① 가운데 <b>노란 칸</b>에 2027 핵심 목표 1개를 적어요.<br>
-      ② 주변 <b>초록 8칸</b>에 세부 영역(사업·건강·신앙·가정·재정·학습·인맥·습관)을 적어요.<br>
-      ③ 바깥 8개 블록의 가운데에도 같은 영역명을 옮겨 적고, 주변 칸에 <b>구체 행동</b>을 채웁니다.
-      <details><summary>💡 따라 적기 예시 보기</summary>
-        <div class="ex-text">• 가운데(노란 칸): 건강한 2027년 & 윤샘내몸체크 성장
-• 초록 8칸: ① 사업·특허 ② 고객 관리 ③ 건강·체력 ④ 신앙·봉사 ⑤ 가정·관계 ⑥ 재정 ⑦ 독서·AI ⑧ 수면·루틴
-• 바깥 실행 예(건강 블록): 주 3회 걷기 / 물 2L / 밤 11시 취침 / 국가검진 완료</div>
-      </details>
+      <b>🧭 한눈에 보기</b> · 상위 메뉴의 핵심 내용을 한 화면에 모았어요. <b>카드를 톡 누르면 해당 메뉴로 바로 이동</b>합니다!
     </div>
-    <div class="card">
-      <h2>만다라트 9×9 한 장 요약 (오타니 방식)</h2>
-      <p class="hint">가운데(노란 칸)에 2027 핵심 목표 1개 → 주변 8칸(초록 칸) 세부 영역 → 바깥 8개 블록에 구체 행동을 적으세요.</p>
-      <div class="week-scroll">
-        <div class="mandala-grid" id="mandalaGrid"></div>
-      </div>
-    </div>
+    <div id="overviewCardsWrap" style="display:flex;flex-direction:column;gap:10px;"></div>
   </section>
 
   <!-- 3. 12주 집중 실행 & WOOP -->
@@ -855,6 +841,7 @@
 
   // Build Mandala 9x9
   const mg = document.getElementById('mandalaGrid');
+  if (mg) {
   for (let rr = 0; rr < 9; rr++) {
     for (let cc = 0; cc < 9; cc++) {
       const ta = document.createElement('textarea');
@@ -867,6 +854,7 @@
       ta.dataset.k = `b3p_md_${rr}_${cc}`;
       mg.appendChild(ta);
     }
+  }
   }
 
   // Build 12-Week Year 85% tracker (6 core habits x 12 weeks)
@@ -2492,6 +2480,95 @@
     renderMyBooks();
     renderReadingStats();
   })();
+
+  // --- 한눈에 요약 대시보드 ---
+  function renderOverviewDashboard() {
+    const wrap = document.getElementById('overviewCardsWrap');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+
+    let wait = 0, run = 0, done = 0;
+    document.querySelectorAll('.st-toggle').forEach(b => {
+      if (b.classList.contains('st-run')) run++;
+      else if (b.classList.contains('st-done')) done++;
+      else wait++;
+    });
+    document.querySelectorAll('.chk-tri-group').forEach(g => {
+      const st = g.dataset.st || '';
+      if (st === 'run') run++;
+      else if (st === 'done') done++;
+      else wait++;
+    });
+    const total = wait + run + done;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+    function addOvCard(title, bodyHtml, tabId, borderCol) {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.cssText = `margin:0;cursor:pointer;border:1.5px solid ${borderCol || '#334155'};`;
+      card.innerHTML =
+        `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">` +
+        `<h2 style="margin:0;font-size:15.5px;">${title}</h2>` +
+        (tabId ? `<span style="font-size:12px;color:#7dd3fc;font-weight:800;">열기 ▸</span>` : '') +
+        `</div><div style="font-size:13.5px;color:#e2e8f0;line-height:1.5;">${bodyHtml}</div>`;
+      if (tabId) card.addEventListener('click', () => openTab(tabId));
+      wrap.appendChild(card);
+    }
+
+    addOvCard(
+      '📊 전체 실행 진행률',
+      `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">` +
+      `<span class="qstat-wait">○ 대기 ${wait}</span>` +
+      `<span class="qstat-tri">△ 실행중 ${run}</span>` +
+      `<span class="qstat-chk">✓ 완성 ${done}</span></div>` +
+      `<div style="background:#0f172a;border-radius:99px;height:10px;overflow:hidden;">` +
+      `<div style="width:${pct}%;background:#10b981;height:100%;"></div></div>` +
+      `<div style="font-size:12px;color:#94a3b8;margin-top:4px;">전체 ${total}개 항목 중 <b>${pct}%</b> 완성</div>`,
+      '',
+      '#10b981'
+    );
+
+    const mission = getValOrSample('b3p_m_final') || '아직 작성 전이에요';
+    addOvCard('🧭 사명·꿈 (나의 한 줄 사명)', `<b>${mission}</b>`, 'mission', '#38bdf8');
+
+    const y2031 = getValOrSample('b3p_5y_biz_2031') || '미입력';
+    const y2027 = getValOrSample('b3p_5y_biz_2027') || '미입력';
+    addOvCard(
+      '🗓 5개년 · 2027년 핵심',
+      `• <b>2031 비전:</b> ${y2031}<br>• <b>2027 목표:</b> ${y2027}`,
+      'five'
+    );
+
+    const w12Txt = (document.getElementById('w12ScoreBadge') || {}).textContent || '0%';
+    addOvCard('⚡ 12주 집중 실행', `현재 달성률: <b style="color:#34d399;font-size:15px;">${w12Txt}</b> <span style="color:#94a3b8;font-size:12px;">(85% 이상 성공!)</span>`, 'w12');
+
+    const sumHtml = (document.getElementById('colorSummary') || {}).innerHTML || '아직 칠한 시간이 없어요.';
+    addOvCard('🎨 주간5색 시간 합계', `<div class="bar-summary" style="margin-top:2px;">${sumHtml}</div>`, 'weekly');
+
+    const q1 = getValOrSample('b3p_mo_Q1_biz') || '미입력';
+    addOvCard('📅 월간·KPT (Q1 핵심)', `• ${q1}`, 'month');
+
+    let bkWait = 0, bkRun = 0, bkDone = 0;
+    try {
+      const bks = JSON.parse(localStorage.getItem('b3p_reading_books_v1') || '[]');
+      if (Array.isArray(bks)) {
+        bks.forEach(b => {
+          if (b.status === 'run') bkRun++;
+          else if (b.status === 'done') bkDone++;
+          else bkWait++;
+        });
+      }
+    } catch(e) {}
+    addOvCard(
+      '📚 독서 현황',
+      `<span class="qstat-wait">○ 읽을 책 ${bkWait}</span> <span class="qstat-tri">△ 읽는 중 ${bkRun}</span> <span class="qstat-chk">✓ 완독 ${bkDone}</span>`,
+      'reading'
+    );
+  }
+  document.querySelectorAll('.tab-btn[data-tab="overview"]').forEach(btn => {
+    btn.addEventListener('click', () => setTimeout(renderOverviewDashboard, 20));
+  });
+  renderOverviewDashboard();
 
   updateStatusTotals();
 
