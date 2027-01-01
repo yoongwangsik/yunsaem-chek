@@ -2595,6 +2595,11 @@
     function applyZoom(v) {
       z = Math.max(0.7, Math.min(1.75, v));
       document.documentElement.style.zoom = String(z);
+      const hPct = (100 / z).toFixed(3) + 'dvh';
+      document.documentElement.style.height = hPct;
+      document.body.style.height = hPct;
+      const wrapEl = document.querySelector('.wrap');
+      if (wrapEl) wrapEl.style.height = hPct;
       if (lbl) lbl.textContent = Math.round(z * 100) + '%';
     }
     applyZoom(z);
