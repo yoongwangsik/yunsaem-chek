@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
+<title>윤샘내몸체크 (고객용)</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #F3F5F8;
+    --card: #FFFFFF;
+    --fill: #EEF1F6;
+    --line: rgba(15, 23, 42, 0.12);
+    --text: #111827;
+    --sub: #64748B;
+    --accent: #10b981;
+    --accent-dark: #059669;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0F141A;
+      --card: #18202A;
+      --fill: #202A36;
+      --line: rgba(255, 255, 255, 0.12);
+      --text: #F1F5F9;
+      --sub: #94A3B8;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 12px 14px calc(44px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .hero {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: linear-gradient(135deg, #065f46 0%, #10b981 100%);
+    color: #FFFFFF;
+    border-radius: 18px;
+    padding: 14px 16px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .hero-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .hero-sub {
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    opacity: 0.92;
+  }
+  .hero-stat {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .hero-num {
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .hero-unit {
+    font-size: 13px;
+    opacity: 0.88;
+  }
+  .progress-track {
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.25);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #FFFFFF;
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 18px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  }
+  .hidden { display: none !important; }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .card-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+  }
+  .badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--sub);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 480px) {
+    .info-grid { grid-template-columns: 1fr; }
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .field label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sub);
+  }
+  .input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    background: var(--fill);
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+  }
+  .chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .chip-btn {
+    min-height: 38px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--fill);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chip-btn.active {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+  }
+  .q-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .q-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    padding: 13px 12px;
+    border-radius: 14px;
+    border: 1.5px solid var(--line);
+    background: var(--fill);
+    color: var(--text);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .q-row.checked {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: var(--accent);
+  }
+  .q-num {
+    flex: 0 0 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--sub);
+  }
+  .q-row.checked .q-num {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+  .q-txt {
+    font-size: 14.5px;
+    line-height: 1.45;
+    font-weight: 600;
+  }
+  .btn {
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: none;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 15.5px;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+  }
+  .btn-sub { background: #0f766e; }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .btn-row > * { flex: 1; min-width: 140px; }
+  .status-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    background: #111827;
+    color: #FFFFFF;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    z-index: 99;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <div class="hero-top">
+      <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+        <img src="ci-logo.png" alt="윤샘내몸체크 CI" style="width:40px;height:40px;border-radius:50%;background:#fff;padding:0;box-shadow:0 2px 6px rgba(0,0,0,0.28);object-fit:cover;flex:0 0 auto;">
+        <div style="min-width:0;">
+          <h1 class="hero-title">윤샘내몸체크 (고객용)</h1>
+          <p class="hero-sub">아래 순서대로 편하게 적고 마지막에 저장해 주세요</p>
+        </div>
+      </div>
+      <div class="hero-stat" style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+        <div><span class="hero-num" id="totalCount">0</span> <span class="hero-unit">/ 60</span></div>
+        <div style="display:inline-flex;align-items:center;gap:4px;">
+          <button type="button" id="zoomOutBtn" style="min-height:28px;padding:0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.16);color:#fff;font-size:12px;font-weight:800;cursor:pointer;">가-</button>
+          <span id="zoomLabel" style="font-size:11.5px;font-weight:800;min-width:34px;text-align:center;">100%</span>
+          <button type="button" id="zoomInBtn" style="min-height:28px;padding:0 8px;border-radius:8px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.16);color:#fff;font-size:12px;font-weight:800;cursor:pointer;">가+</button>
+        </div>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </section>
+
+  <!-- 1. 기본정보 -->
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">1. 기본 정보</h2>
+      <button type="button" id="topResetAllBtn" style="min-height:36px;padding:0 12px;border-radius:10px;border:none;background:#f59e0b;color:#111827;font-size:13px;font-weight:800;cursor:pointer;">새로 작성하기 (초기화)</button>
+    </div>
+    <div class="info-grid" style="margin-bottom:12px;">
+      <div class="field">
+        <label for="p_name">성명</label>
+        <input class="input" id="p_name" type="text" placeholder="홍길동">
+      </div>
+      <div class="field">
+        <label for="p_phone">연락처</label>
+        <input class="input" id="p_phone" type="tel" placeholder="010-0000-0000">
+      </div>
+      <div class="field">
+        <label for="p_birth">생년월일</label>
+        <input class="input" id="p_birth" type="text" placeholder="예: 1975-05-12">
+      </div>
+      <div class="field">
+        <label>성별</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" id="genderSegWrap">
+          <button type="button" class="chip-btn" data-gender="남성" style="min-height:44px;border-radius:12px;">남</button>
+          <button type="button" class="chip-btn" data-gender="여성" style="min-height:44px;border-radius:12px;">여</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="p_height">키 (cm)</label>
+        <input class="input" id="p_height" type="number" placeholder="170">
+      </div>
+      <div class="field">
+        <label for="p_weight">몸무게 (kg)</label>
+        <input class="input" id="p_weight" type="number" placeholder="68">
+      </div>
+    </div>
+    <div style="font-size:13px;font-weight:700;color:var(--sub);margin-bottom:8px;">가지고 계신 질환 (해당 시 터치)</div>
+    <div class="chips-wrap" id="chronicChipsWrap" style="margin-bottom:12px;"></div>
+    <div class="field">
+      <label for="p_memo">가장 불편한 점 · 전하고 싶은 말</label>
+      <textarea class="input" id="p_memo" rows="2" style="min-height:72px;padding:10px 12px;resize:vertical;line-height:1.5;" placeholder="요즘 특히 불편한 증상을 자유롭게 적어 주세요."></textarea>
+    </div>
+  </section>
+
+  <!-- 2. 60문항 -->
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">2. 건강 상태 체크 (60문항)</h2>
+      <span class="badge" id="surveyBadge">0 / 60</span>
+    </div>
+    <div id="surveyContainer" style="display:flex;flex-direction:column;gap:16px;"></div>
+  </section>
+
+  <!-- 3. 드시는 건기식 · 처방전 -->
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">3. 드시는 건기식 · 병원 처방전 (선택)</h2>
+      <span class="badge">선택 입력</span>
+    </div>
+    <div class="info-grid" style="margin-bottom:8px;">
+      <div class="field">
+        <label for="p_cust_supp_name">드시는 영양제·건기식 이름</label>
+        <input class="input" id="p_cust_supp_name" type="text" placeholder="예: 오메가3, 유산균">
+      </div>
+      <div class="field">
+        <label for="p_cust_supp_time">복용 시간 (선택)</label>
+        <input class="input" id="p_cust_supp_time" type="text" placeholder="예: 아침 식후 1알">
+      </div>
+    </div>
+    <button type="button" class="btn btn-sub" id="addCustSuppBtn" style="width:100%;margin-bottom:8px;">건기식 추가</button>
+    <div class="chips-wrap" id="custSuppListWrap" style="margin-bottom:12px;"></div>
+
+    <input id="p_rx_file" type="file" accept="image/*" class="hidden">
+    <button type="button" class="btn btn-sub" id="p_rx_pick" style="width:100%;margin-bottom:8px;">병원 처방전 사진 올리기</button>
+    <div id="p_rx_box" class="hidden" style="margin-bottom:8px;">
+      <img id="p_rx_preview" alt="처방전 미리보기" style="width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:#000;margin-bottom:6px;">
+      <button type="button" class="chip-btn" id="p_rx_clear">사진 지우기</button>
+    </div>
+    <div class="field">
+      <label for="p_hosp_memo">병원에서 처방받아 드시는 약 메모</label>
+      <textarea class="input" id="p_hosp_memo" rows="2" style="min-height:68px;padding:10px 12px;resize:vertical;line-height:1.5;" placeholder="혈압약, 당뇨약 등 드시는 약이 있다면 적어 주세요."></textarea>
+    </div>
+  </section>
+
+  <!-- 4. 작성 완료 · 보내기 -->
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">4. 작성 완료 · 보내기</h2>
+      <span class="badge">마무리</span>
+    </div>
+    <div class="btn-row" style="margin-top:0;flex-direction:column;gap:8px;">
+      <button type="button" class="btn" id="makeKakaoCodeBtn" style="width:100%;background:#facc15;color:#111214;border:none;font-weight:800;">💬 카톡 전송용 결과 코드 만들기 (복사)</button>
+      <textarea id="kakaoResultCodeBox" class="input hidden" readonly rows="3" style="width:100%;font-size:11.5px;padding:8px 10px;line-height:1.4;user-select:text;-webkit-user-select:text;" placeholder="여기에 생성된 결과 코드를 길게 눌러 복사한 뒤 카톡방에 붙여넣으세요."></textarea>
+      <a class="btn" id="downloadSummaryBtn" download="건강체크리스트.zip" href="#" style="width:100%;">저장하고 전달하기 (.zip)</a>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="chip-btn" id="resetAllBtn" style="width:100%;min-height:42px;">새로 작성하기 (초기화)</button>
+    </div>
+  </section>
+</div>
+
+<div class="status-toast hidden" id="statusToast"></div>
+
+<script>
+(() => {
+  const CHRONIC_LIST = ["고혈압", "당뇨", "고지혈증", "간질환", "위장질환", "신장질환", "갑상선", "관절염", "수면장애", "비염·천식"];
+  const OHAENG_GROUPS = [
+    {
+      title: "1구간 (01~10)",
+      items: [
+        [1, "눈이 쉽게 피로하고 침침하며 충혈·눈곱·안구건조가 잦다."],
+        [2, "목·어깨가 뻣뻣하고 근육 경련(쥐)이나 눈 밑 떨림이 잘 난다."],
+        [3, "손톱·발톱이 얇아져 잘 부러지거나 세로줄·갈라짐이 있다."],
+        [4, "오른쪽 갈비뼈 아래(옆구리)가 묵직하거나 결리는 느낌이 있다."],
+        [5, "별일 아닌데도 짜증·화·분노가 쉽게 치밀어 오른다."],
+        [6, "기름진 음식·고기를 먹으면 소화가 더디고 속이 더부룩하다."],
+        [7, "새벽 1~3시 사이에 자주 깨고 아침에 일어나도 몸이 무겁다."],
+        [8, "어지럼증(현훈)이나 손발 저림이 자주 나타나고, 신맛 나는 음식이 유독 당긴다."],
+        [9, "약이나 술을 마시면 부작용·숙취가 유독 심하고 해독이 더디다."],
+        [10, "편두통이나 뒷골 당김이 자주 나타나고 눈 흰자위가 누렇게 보일 때가 있다."]
+      ]
+    },
+    {
+      title: "2구간 (11~20)",
+      items: [
+        [11, "가슴이 두근거리거나 이유 없이 뻐근하고 답답할 때가 있다."],
+        [12, "잠들기 어렵거나(불면) 꿈을 많이 꾸어 숙면을 취하지 못한다."],
+        [13, "얼굴·가슴 위로 열이 확 오르거나(상열감) 땀이 비 오듯 난다."],
+        [14, "혀 끝이 붉거나 혀·입안에 염증(구내염)이 자주 생긴다."],
+        [15, "맥박이 불규칙하거나 혈압이 쉽게 오르고 내린다."],
+        [16, "사소한 일에도 깜짝 놀라거나 가슴이 철렁 내려앉는 느낌이 든다."],
+        [17, "건망증이 늘고 소변이 짧고 붉거나 배뇨 시 따갑고 아랫배가 당긴다."],
+        [18, "음식을 먹어도 영양 흡수가 안 되는 느낌이고 묽은 변을 자주 본다."],
+        [19, "조금만 움직여도 가슴이 조이듯 뻐근하고 얼굴·입술 색이 유독 붉거나 검푸르다."],
+        [20, "쓴맛 나는 음식(커피·쓴 나물 등)을 자주 찾거나 입에서 쓴맛이 돈다."]
+      ]
+    },
+    {
+      title: "3구간 (21~30)",
+      items: [
+        [21, "조금만 먹어도 헛배가 부르고 명치 끝이 답답하며 트림이 잦다."],
+        [22, "속이 쓰리거나 신물이 올라오고 공복·식후 위통이 있다."],
+        [23, "입술이 자주 트고 갈라지며 입 주변 트러블·입 냄새가 심하다."],
+        [24, "아침 양치질할 때 구역질이 나거나 비위가 약해 메스꺼움을 잘 느낀다."],
+        [25, "식욕이 들쑥날쑥하거나 식곤증이 심해 식후에 유독 나른하다."],
+        [26, "팔다리 살에 탄력이 떨어지고 쉽게 멍이 들며 전신 무기력감이 크다."],
+        [27, "한 가지 생각·걱정을 꼬리에 꼬리를 물고 계속하게 된다."],
+        [28, "입안이 텁텁하고 침이 잘 고이며, 식후 배가 꾸르륵거리거나 묽은 변(연변)이 잦다."],
+        [29, "적게 먹어도 살이 찌거나, 반대로 많이 먹어도 살이 자꾸 빠진다."],
+        [30, "단 음식·밀가루 음식이 유독 당기거나 먹고 나면 속이 더 편치 않다."]
+      ]
+    },
+    {
+      title: "4구간 (31~40)",
+      items: [
+        [31, "마른기침·가래가 잦고 숨소리가 거칠게 들릴 때가 있다."],
+        [32, "코가 자주 막히거나 맑은 콧물·재채기·비염·축농증 증상이 있다."],
+        [33, "피부가 심하게 건조·가렵거나 발진·두드러기·비듬이 잘 생긴다."],
+        [34, "목소리가 쉽게 잠기거나 가라앉고 목 안이 마르며 칼칼하다."],
+        [35, "감기에 자주 걸리고 한번 걸리면 오래가며 음식 알레르기가 있다."],
+        [36, "변이 딱딱해 변비가 있거나, 반대로 설사·거품 섞인 변을 본다."],
+        [37, "배에 가스가 차고 방귀 냄새가 독하며 배변 후에도 잔변감이 남는다."],
+        [38, "이유 없이 서글프고 우울한 기분이 들거나 의욕이 떨어진다."],
+        [39, "조금만 말하거나 움직여도 숨이 얕고 기운이 빠지며, 치질·항문 불편감이 잦다."],
+        [40, "매운맛이 유독 당기거나, 찬 공기를 쐬면 기침·코막힘이 심해진다."]
+      ]
+    },
+    {
+      title: "5구간 (41~50)",
+      items: [
+        [41, "소변을 자주 보거나(빈뇨) 밤에 자다 깨서 화장실에 간다(야간뇨)."],
+        [42, "소변에 거품이 오래 남거나 색이 탁하고 요실금 기미가 있다."],
+        [43, "아침에 얼굴·눈 주위가 붓고 저녁엔 발목·다리가 붓는다."],
+        [44, "허리·무릎·발목 관절이 시큰거리고 뼈 마디가 굵어지거나 붓는다."],
+        [45, "골절이 잘 되거나 치아·잇몸이 약해지고 시린 증상이 있다."],
+        [46, "귀에서 삐·윙 소리가 나거나(이명) 중이염·귀 염증이 잘 생긴다."],
+        [47, "머리카락이 많이 빠지고(탈모) 새치·모발 윤기 저하가 심하다."],
+        [48, "허리·아랫배가 차갑고 다리에 힘이 빠지며(하체 무력감), 냉·생식기 불편감이 있다."],
+        [49, "월경이 불규칙·생리통이 심하거나, 전립선·배뇨 힘이 약해졌다."],
+        [50, "사소한 일에도 겁·두려움이 앞서고, 짠 음식을 즐겨 찾는다."]
+      ]
+    },
+    {
+      title: "6구간 (51~60)",
+      items: [
+        [51, "손발이 차갑고 저리며(수족냉증) 말초 혈액순환이 안 되는 느낌이다."],
+        [52, "목에 무언가 걸린 듯한 이물감(매핵기)이 느껴지고 침 삼킬 때 답답하다."],
+        [53, "손바닥·발바닥에 열이 나거나 낮에는 춥고 밤에는 더운 등 체온 조절이 안 된다."],
+        [54, "가슴 한가운데(단중)가 꽉 막힌 듯 답답하고 명치까지 조인다."],
+        [55, "어깨·팔꿈치·손목 등 상체 관절이 뻐근하고 저릿한 통증이 잦다."],
+        [56, "스트레스만 받으면 곧바로 두통·소화불량·가슴 답답함이 함께 온다."],
+        [57, "림프절(목·겨드랑이·사타구니)이 잘 붓거나 몸에 노폐물·붓기가 잘 쌓인다."],
+        [58, "땀이 비정상적으로 많거나 반대로 더워도 땀이 거의 나지 않는다."],
+        [59, "기분 기복이 심하고 예민해지며 대인관계·환경 변화에 쉽게 지친다."],
+        [60, "떫은맛·담백한 음식이 당기거나, 만성 피로가 풀리지 않고 면역이 흔들린다."]
+      ]
+    }
+  ];
+
+  const ZOOM_STEPS = [1, 1.2, 1.4, 1.65];
+  let currentScale = parseFloat(localStorage.getItem("pt_zoom") || "1");
+  if (!isFinite(currentScale) || currentScale < 0.9 || currentScale > 2.2) currentScale = 1;
+  function applyZoom(z) {
+    currentScale = Math.max(1, Math.min(2.2, z));
+    let st = document.getElementById("dynamicZoomStyle");
+    if (!st) {
+      st = document.createElement("style");
+      st.id = "dynamicZoomStyle";
+      document.head.appendChild(st);
+    }
+    st.textContent = currentScale <= 1.02 ? "" : `
+      .card:not(.hero) .q-txt, .card:not(.hero) .input, .card:not(.hero) select, .card:not(.hero) textarea, .card:not(.hero) .chip-btn, .card:not(.hero) .btn, .card:not(.hero) .field label { font-size: ${Math.round(15 * currentScale)}px !important; line-height: 1.55 !important; }
+      .card:not(.hero) .card-title { font-size: ${Math.round(17 * currentScale)}px !important; }
+      .card:not(.hero) .q-num { font-size: ${Math.round(12 * currentScale)}px !important; flex-basis: ${Math.round(28 * currentScale)}px !important; height: ${Math.round(28 * currentScale)}px !important; }
+    `;
+    const lbl = document.getElementById("zoomLabel");
+    if (lbl) lbl.textContent = Math.round(currentScale * 100) + "%";
+  }
+  applyZoom(currentScale);
+  document.getElementById("zoomOutBtn")?.addEventListener("click", () => {
+    const prev = [...ZOOM_STEPS].reverse().find(s => s < currentScale - 0.05) || 1;
+    localStorage.setItem("pt_zoom", String(prev));
+    applyZoom(prev);
+    showToast("글씨 크기 " + Math.round(prev * 100) + "%");
+  });
+  document.getElementById("zoomInBtn")?.addEventListener("click", () => {
+    const next = ZOOM_STEPS.find(s => s > currentScale + 0.05) || ZOOM_STEPS[ZOOM_STEPS.length - 1];
+    localStorage.setItem("pt_zoom", String(next));
+    applyZoom(next);
+    showToast("글씨 크기 " + Math.round(next * 100) + "%");
+  });
+  let pinchStartDist = 0, pinchStartScale = 1;
+  document.addEventListener("touchstart", (e) => {
+    if (e.touches.length === 2) {
+      pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      pinchStartScale = currentScale;
+    }
+  }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (e.touches.length === 2 && pinchStartDist > 10) {
+      const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      const next = Math.max(1, Math.min(2.2, pinchStartScale * (dist / pinchStartDist)));
+      applyZoom(next);
+    }
+  }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    if (pinchStartDist > 0 && e.touches.length < 2) {
+      pinchStartDist = 0;
+      localStorage.setItem("pt_zoom", String(Number(currentScale.toFixed(2))));
+    }
+  }, { passive: true });
+
+  const toastEl = document.getElementById("statusToast");
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 2400);
+  }
+
+  ["p_name", "p_phone", "p_birth", "p_height", "p_weight", "p_memo", "p_hosp_memo"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.value = localStorage.getItem("pt_" + id) || "";
+    const sync = () => {
+      if (el.value.trim()) localStorage.setItem("pt_" + id, el.value);
+      else localStorage.removeItem("pt_" + id);
+      prepareDownloadLink();
+    };
+    el.addEventListener("input", sync);
+    el.addEventListener("change", sync);
+  });
+
+  function syncGenderBtns() {
+    const cur = localStorage.getItem("pt_p_gender") || "";
+    document.querySelectorAll("#genderSegWrap [data-gender]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.gender === cur);
+    });
+  }
+  document.querySelectorAll("#genderSegWrap [data-gender]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const cur = localStorage.getItem("pt_p_gender") || "";
+      const next = cur === btn.dataset.gender ? "" : btn.dataset.gender;
+      if (next) localStorage.setItem("pt_p_gender", next);
+      else localStorage.removeItem("pt_p_gender");
+      syncGenderBtns();
+      prepareDownloadLink();
+    });
+  });
+  syncGenderBtns();
+
+  let selectedChronics = (localStorage.getItem("pt_chronics") || "").split(",").map(s => s.trim()).filter(Boolean);
+  const chronicWrap = document.getElementById("chronicChipsWrap");
+  function renderChronics() {
+    chronicWrap.innerHTML = "";
+    CHRONIC_LIST.forEach(c => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip-btn" + (selectedChronics.includes(c) ? " active" : "");
+      btn.textContent = c;
+      btn.addEventListener("click", () => {
+        if (selectedChronics.includes(c)) selectedChronics = selectedChronics.filter(x => x !== c);
+        else selectedChronics.push(c);
+        if (selectedChronics.length) localStorage.setItem("pt_chronics", selectedChronics.join(","));
+        else localStorage.removeItem("pt_chronics");
+        renderChronics();
+        prepareDownloadLink();
+      });
+      chronicWrap.appendChild(btn);
+    });
+  }
+  renderChronics();
+
+  const surveyContainer = document.getElementById("surveyContainer");
+  const totalCountEl = document.getElementById("totalCount");
+  const progressFillEl = document.getElementById("progressFill");
+  const surveyBadgeEl = document.getElementById("surveyBadge");
+  function updateProgress() {
+    let cnt = 0;
+    for (let i = 1; i <= 60; i++) {
+      if (localStorage.getItem("pt_q_" + i) === "1") cnt++;
+    }
+    totalCountEl.textContent = cnt;
+    surveyBadgeEl.textContent = cnt + " / 60";
+    progressFillEl.style.width = Math.round((cnt / 60) * 100) + "%";
+  }
+  function renderSurvey() {
+    surveyContainer.innerHTML = "";
+    OHAENG_GROUPS.forEach(grp => {
+      const box = document.createElement("div");
+      const h = document.createElement("div");
+      h.style.cssText = "font-size:14px;font-weight:800;margin-bottom:8px;color:var(--accent-dark);";
+      h.textContent = grp.title;
+      box.appendChild(h);
+      const list = document.createElement("div");
+      list.className = "q-list";
+      grp.items.forEach(([num, text]) => {
+        const checked = localStorage.getItem("pt_q_" + num) === "1";
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "q-row" + (checked ? " checked" : "");
+        row.innerHTML = `<span class="q-num">${String(num).padStart(2, "0")}</span><span class="q-txt">${text}</span>`;
+        row.addEventListener("click", () => {
+          const now = localStorage.getItem("pt_q_" + num) === "1";
+          if (now) localStorage.removeItem("pt_q_" + num);
+          else localStorage.setItem("pt_q_" + num, "1");
+          row.classList.toggle("checked", !now);
+          updateProgress();
+          prepareDownloadLink();
+        });
+        list.appendChild(row);
+      });
+      box.appendChild(list);
+      surveyContainer.appendChild(box);
+    });
+    updateProgress();
+  }
+  renderSurvey();
+
+  let custSupps = [];
+  try {
+    custSupps = JSON.parse(localStorage.getItem("pt_cust_supps") || "[]");
+    if (!Array.isArray(custSupps)) custSupps = [];
+  } catch (_) { custSupps = []; }
+  const custSuppListWrap = document.getElementById("custSuppListWrap");
+  function renderCustSupps() {
+    custSuppListWrap.innerHTML = "";
+    custSupps.forEach((item, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip-btn active";
+      btn.textContent = (item.time ? `${item.name} (${item.time})` : item.name) + " ×";
+      btn.addEventListener("click", () => {
+        custSupps.splice(idx, 1);
+        if (custSupps.length) localStorage.setItem("pt_cust_supps", JSON.stringify(custSupps));
+        else localStorage.removeItem("pt_cust_supps");
+        renderCustSupps();
+        prepareDownloadLink();
+      });
+      custSuppListWrap.appendChild(btn);
+    });
+  }
+  document.getElementById("addCustSuppBtn").addEventListener("click", () => {
+    const nEl = document.getElementById("p_cust_supp_name");
+    const tEl = document.getElementById("p_cust_supp_time");
+    const name = nEl.value.trim();
+    const time = tEl.value.trim();
+    if (!name) { showToast("제품명을 입력해 주세요."); nEl.focus(); return; }
+    custSupps.push({ name, time });
+    localStorage.setItem("pt_cust_supps", JSON.stringify(custSupps));
+    nEl.value = "";
+    tEl.value = "";
+    renderCustSupps();
+    prepareDownloadLink();
+    showToast("건기식을 추가했어요!");
+  });
+  renderCustSupps();
+
+  const rxFile = document.getElementById("p_rx_file");
+  const rxPick = document.getElementById("p_rx_pick");
+  const rxBox = document.getElementById("p_rx_box");
+  const rxPreview = document.getElementById("p_rx_preview");
+  const rxClear = document.getElementById("p_rx_clear");
+  function syncRxPreview() {
+    const img = localStorage.getItem("pt_rx_img") || "";
+    if (img) {
+      rxPreview.src = img;
+      rxBox.classList.remove("hidden");
+    } else {
+      rxPreview.removeAttribute("src");
+      rxBox.classList.add("hidden");
+    }
+  }
+  syncRxPreview();
+  rxPick.addEventListener("click", () => rxFile.click());
+  rxFile.addEventListener("change", () => {
+    const f = rxFile.files && rxFile.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        localStorage.setItem("pt_rx_img", String(reader.result || ""));
+        syncRxPreview();
+        prepareDownloadLink();
+        showToast("처방전 사진을 저장했어요!");
+      } catch (_) {
+        showToast("사진 용량이 커서 줄여서 올려 주세요.");
+      }
+    };
+    reader.readAsDataURL(f);
+  });
+  rxClear.addEventListener("click", () => {
+    localStorage.removeItem("pt_rx_img");
+    rxFile.value = "";
+    syncRxPreview();
+    prepareDownloadLink();
+  });
+
+  function buildPayloadAndText() {
+    const val = (id) => {
+      const el = document.getElementById(id);
+      const v = el ? el.value : (localStorage.getItem("pt_" + id) || "");
+      return String(v || "").trim();
+    };
+    const checked = [];
+    for (let i = 1; i <= 60; i++) {
+      if (localStorage.getItem("pt_q_" + i) === "1") checked.push(i);
+    }
+    const payload = {
+      type: "pickle-health-checklist-customer",
+      savedAt: new Date().toISOString(),
+      name: val("p_name"),
+      phone: val("p_phone"),
+      birth: val("p_birth"),
+      gender: val("p_gender"),
+      height: val("p_height"),
+      weight: val("p_weight"),
+      memo: val("p_memo"),
+      chronic: selectedChronics.join(","),
+      checked,
+      custSupps,
+      supps: [],
+      hospMemo: val("p_hosp_memo"),
+      rxImg: localStorage.getItem("pt_rx_img") || ""
+    };
+    const custStr = custSupps.map(x => x.time ? `${x.name}(${x.time})` : x.name);
+    const summaryText = [
+      `[윤샘내몸체크 제출]`,
+      `성명: ${payload.name || "미입력"}`,
+      `성별: ${payload.gender || "-"}`,
+      `생년월일: ${payload.birth || "-"}`,
+      `연락처: ${payload.phone || "-"}`,
+      `신체: ${payload.height || "-"}cm / ${payload.weight || "-"}kg`,
+      `기저질환: ${payload.chronic || "없음"}`,
+      `불편한 점: ${payload.memo || "없음"}`,
+      `체크 증상: ${checked.length ? checked.map(n => String(n).padStart(2, "0")).join(", ") : "없음"}`,
+      `복용 건기식: ${custStr.length ? custStr.join(", ") : "없음"}`,
+      `병원 약: ${payload.hospMemo || "없음"}`
+    ].join("\n");
+    return { payload, summaryText };
+  }
+
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(bytes) {
+    let c = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+  function makeZipBlob(entries) {
+    const enc = new TextEncoder();
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+    entries.forEach(([name, content]) => {
+      const nameBytes = enc.encode(name);
+      const dataBytes = typeof content === "string" ? enc.encode(content) : content;
+      const crc = crc32(dataBytes);
+      const lh = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, 0, true);
+      lv.setUint16(12, 0, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, dataBytes.length, true);
+      lv.setUint32(22, dataBytes.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+      localParts.push(lh, dataBytes);
+
+      const ch = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, dataBytes.length, true);
+      cv.setUint32(24, dataBytes.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+      centralParts.push(ch);
+      offset += lh.length + dataBytes.length;
+    });
+    const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+    return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
+  }
+
+  let lastZipUrl = null;
+  function prepareDownloadLink() {
+    const { payload, summaryText } = buildPayloadAndText();
+    const name = payload.name || "고객";
+    const jsonStr = JSON.stringify(payload, null, 2);
+    const zipBlob = makeZipBlob([
+      ["data.json", jsonStr],
+      ["요약.txt", summaryText]
+    ]);
+    const oldUrl = lastZipUrl;
+    lastZipUrl = URL.createObjectURL(zipBlob);
+    const dlBtn = document.getElementById("downloadSummaryBtn");
+    if (dlBtn) {
+      dlBtn.href = lastZipUrl;
+      dlBtn.download = `건강체크리스트_${name}.zip`;
+    }
+    if (oldUrl) setTimeout(() => URL.revokeObjectURL(oldUrl), 2000);
+    return { payload, zipBlob, fileName: `건강체크리스트_${name}.zip` };
+  }
+  prepareDownloadLink();
+  document.getElementById("downloadSummaryBtn").addEventListener("click", async (e) => {
+    const { payload, zipBlob, fileName } = prepareDownloadLink();
+    if (navigator.share) {
+      try {
+        const file = new File([zipBlob], fileName, { type: "application/zip" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          e.preventDefault();
+          await navigator.share({
+            title: `${payload.name || "고객"} 윤샘내몸체크`,
+            files: [file]
+          });
+          showToast("압축파일(.zip) 전달 창을 열었어요!");
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+    }
+    showToast("압축파일(.zip)을 저장했어요!");
+  });
+
+  const makeKakaoCodeBtn = document.getElementById("makeKakaoCodeBtn");
+  const kakaoResultCodeBox = document.getElementById("kakaoResultCodeBox");
+  if (makeKakaoCodeBtn && kakaoResultCodeBox) {
+    makeKakaoCodeBtn.addEventListener("click", () => {
+      const { payload } = buildPayloadAndText();
+      const jsonStr = JSON.stringify(payload);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      const code = `[건강체크리스트결과]${btoa(bin)}[/건강체크리스트결과]`;
+      kakaoResultCodeBox.value = code;
+      kakaoResultCodeBox.classList.remove("hidden");
+      kakaoResultCodeBox.focus();
+      kakaoResultCodeBox.select();
+      let copied = false;
+      try { copied = document.execCommand("copy"); } catch (e) {}
+      showToast(copied ? "카톡 전송용 결과 코드를 복사했어요! 카톡방에 붙여넣어 보내세요." : "결과 코드가 생성됐어요! 상자 안의 코드를 복사해 카톡방에 보내세요.");
+    });
+  }
+
+  const topResetAllBtn = document.getElementById("topResetAllBtn");
+  if (topResetAllBtn) {
+    topResetAllBtn.addEventListener("click", () => {
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith("pt_")) localStorage.removeItem(k);
+      });
+      location.reload();
+    });
+  }
+
+  document.getElementById("resetAllBtn").addEventListener("click", () => {
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith("pt_")) localStorage.removeItem(k);
+    });
+    location.reload();
+  });
+})();
+</script>
+</body>
+</html>
