@@ -157,29 +157,36 @@
     padding: 5px !important;
   }
   .wk th, .wk td.hr { font-size: 16px !important; font-weight: 900 !important; padding: 8px 6px !important; }
-  td.slot[class*="slot-"] { color: #0f172a; }
+  td.slot[class*="slot-"] { color: #ffffff; }
   td.slot.slot-sel { outline: 2.5px solid #fde047; outline-offset: -2px; }
   .wk-cell-paint {
     display: flex; align-items: center; justify-content: center;
     width: 100%; height: 32px; cursor: pointer;
-    border-radius: 6px; background: #ffffff24; margin-bottom: 5px;
-    font-size: 14px; font-weight: 900; padding: 0 5px; color: #f8fafc;
+    border-radius: 6px; background: rgba(15, 23, 42, 0.55); margin-bottom: 5px;
+    font-size: 14px; font-weight: 900; padding: 0 5px; color: #ffffff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
     user-select: none; -webkit-tap-highlight-color: transparent;
   }
-  td.slot[class*="slot-"] .wk-cell-paint { background: #00000024; color: #0f172a; }
+  td.slot[class*="slot-"] .wk-cell-paint {
+    background: rgba(15, 23, 42, 0.52); color: #ffffff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  }
   .wk-cell-inp {
     width: 100% !important; min-height: 44px !important;
     padding: 6px 8px !important; margin: 0 !important;
     font-size: 17px !important; font-weight: 900 !important;
     line-height: 1.3 !important;
-    background: transparent !important; border: 1.5px dashed #64748b88 !important;
-    border-radius: 6px !important; color: #f8fafc !important;
+    background: rgba(15, 23, 42, 0.42) !important; border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
+    border-radius: 6px !important; color: #ffffff !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;
   }
   td.slot[class*="slot-"] .wk-cell-inp {
-    color: #0f172a !important; border-color: #0f172a44 !important;
+    background: rgba(15, 23, 42, 0.48) !important;
+    color: #ffffff !important; border-color: rgba(255, 255, 255, 0.72) !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95) !important;
   }
-  .wk-cell-inp::placeholder { color: #94a3b888; font-weight: 500; }
-  td.slot[class*="slot-"] .wk-cell-inp::placeholder { color: #0f172a66; }
+  .wk-cell-inp::placeholder { color: rgba(255, 255, 255, 0.72) !important; font-weight: 700; text-shadow: none; }
+  td.slot[class*="slot-"] .wk-cell-inp::placeholder { color: rgba(255, 255, 255, 0.8) !important; }
   th.wk-today { background: #f59e0b !important; color: #0f172a !important; font-weight: 900 !important; }
   .daily-jump-btn {
     width: 100%; min-height: 36px; margin-bottom: 8px; border-radius: 8px;
