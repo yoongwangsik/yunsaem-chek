@@ -287,13 +287,13 @@
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
   </section>
 
-  <!-- 1. 기본정보 -->
+  <!-- 1. 고객정보 -->
   <section class="card">
     <div class="card-head">
-      <h2 class="card-title">1. 기본 정보</h2>
+      <h2 class="card-title">1. 고객정보</h2>
       <button type="button" id="topResetAllBtn" style="min-height:36px;padding:0 12px;border-radius:10px;border:none;background:#f59e0b;color:#111827;font-size:13px;font-weight:800;cursor:pointer;">새로 작성하기 (초기화)</button>
     </div>
-    <div class="info-grid" style="margin-bottom:12px;">
+    <div class="info-grid">
       <div class="field">
         <label for="p_name">성명</label>
         <input class="input" id="p_name" type="text" placeholder="홍길동">
@@ -302,6 +302,16 @@
         <label for="p_phone">연락처</label>
         <input class="input" id="p_phone" type="tel" placeholder="010-0000-0000">
       </div>
+    </div>
+  </section>
+
+  <!-- 2. 건강정보 -->
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">2. 건강정보</h2>
+      <span class="badge">기본 신체·질환</span>
+    </div>
+    <div class="info-grid" style="margin-bottom:12px;">
       <div class="field">
         <label for="p_birth">생년월일</label>
         <input class="input" id="p_birth" type="text" placeholder="예: 1975-05-12">
@@ -330,19 +340,10 @@
     </div>
   </section>
 
-  <!-- 2. 60문항 -->
+  <!-- 3. 복용건기식 -->
   <section class="card">
     <div class="card-head">
-      <h2 class="card-title">2. 건강 상태 체크 (60문항)</h2>
-      <span class="badge" id="surveyBadge">0 / 60</span>
-    </div>
-    <div id="surveyContainer" style="display:flex;flex-direction:column;gap:16px;"></div>
-  </section>
-
-  <!-- 3. 드시는 건기식 · 처방전 -->
-  <section class="card">
-    <div class="card-head">
-      <h2 class="card-title">3. 드시는 건기식 · 병원 처방전 (선택)</h2>
+      <h2 class="card-title">3. 복용건기식</h2>
       <span class="badge">선택 입력</span>
     </div>
     <div class="info-grid" style="margin-bottom:8px;">
@@ -356,8 +357,15 @@
       </div>
     </div>
     <button type="button" class="btn btn-sub" id="addCustSuppBtn" style="width:100%;margin-bottom:8px;">건기식 추가</button>
-    <div class="chips-wrap" id="custSuppListWrap" style="margin-bottom:12px;"></div>
+    <div class="chips-wrap" id="custSuppListWrap"></div>
+  </section>
 
+  <!-- 4. 병원약스캔 -->
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">4. 병원약스캔</h2>
+      <span class="badge">처방전 · 약</span>
+    </div>
     <input id="p_rx_file" type="file" accept="image/*" class="hidden">
     <button type="button" class="btn btn-sub" id="p_rx_pick" style="width:100%;margin-bottom:8px;">병원 처방전 사진 올리기</button>
     <div id="p_rx_box" class="hidden" style="margin-bottom:8px;">
@@ -370,10 +378,19 @@
     </div>
   </section>
 
-  <!-- 4. 작성 완료 · 보내기 -->
+  <!-- 5. 내몸체크 (60문항) -->
   <section class="card">
     <div class="card-head">
-      <h2 class="card-title">4. 작성 완료 · 보내기</h2>
+      <h2 class="card-title">5. 내몸체크 (60문항)</h2>
+      <span class="badge" id="surveyBadge">0 / 60</span>
+    </div>
+    <div id="surveyContainer" style="display:flex;flex-direction:column;gap:16px;"></div>
+  </section>
+
+  <!-- 6. 작성 완료 · 보내기 -->
+  <section class="card">
+    <div class="card-head">
+      <h2 class="card-title">6. 작성 완료 · 보내기</h2>
       <span class="badge">마무리</span>
     </div>
     <div class="btn-row" style="margin-top:0;flex-direction:column;gap:8px;">
@@ -854,7 +871,7 @@
       ["data.json", jsonStr],
       ["요약.txt", summaryText]
     ]);
-    const todayTag = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+    const todayTag = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10).replace(/-/g, "");
     const zipName = `윤샘내몸체크_고객결과_${name}_${todayTag}.zip`;
     const oldUrl = lastZipUrl;
     lastZipUrl = URL.createObjectURL(zipBlob);
