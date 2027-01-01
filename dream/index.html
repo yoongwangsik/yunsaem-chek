@@ -200,6 +200,37 @@
     background: #dc2626; color: #ffffff; font-size: 13px; font-weight: 700;
     cursor: pointer; justify-self: end;
   }
+  .quote-banner {
+    background: linear-gradient(135deg, #064e3b 0%, #0c4a6e 100%);
+    border: 1px solid #34d39988; border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 10px;
+  }
+  .quote-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px;
+  }
+  .quote-badge { font-size: 11.5px; font-weight: 800; color: #fde68a; letter-spacing: 0.2px; }
+  .quote-next {
+    border: 1px solid #6ee7b7aa; background: #0f172a88; color: #6ee7b7;
+    border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .quote-text { font-size: 14.5px; font-weight: 700; color: #f8fafc; line-height: 1.4; }
+  .quote-author { font-size: 12px; color: #bae6fd; margin-top: 2px; }
+  .quote-stats {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-top: 7px; font-size: 12px; font-weight: 800;
+  }
+  .qstat-tri { background: #f59e0b; color: #0f172a; padding: 2px 9px; border-radius: 999px; }
+  .qstat-chk { background: #10b981; color: #022c22; padding: 2px 9px; border-radius: 999px; }
+  .fld-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .st-toggle {
+    display: inline-flex; align-items: center; gap: 3px;
+    min-height: 28px; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid #475569; background: #1e293b; color: #cbd5e1;
+    font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  }
+  .st-toggle.st-run { background: #f59e0b; color: #0f172a; border-color: #fde68a; }
+  .st-toggle.st-done { background: #10b981; color: #022c22; border-color: #6ee7b7; }
 </style>
 </head>
 <body>
@@ -211,6 +242,19 @@
     </div>
     <div class="save-badge" id="saveBadge">자동 저장</div>
   </header>
+
+  <section class="quote-banner" id="quoteBanner">
+    <div class="quote-top">
+      <span class="quote-badge">🌍 세계 유명 실천 명언</span>
+      <button type="button" class="quote-next" id="quoteNextBtn">다음 명언 ▸</button>
+    </div>
+    <div class="quote-text" id="quoteText"></div>
+    <div class="quote-author" id="quoteAuthor"></div>
+    <div class="quote-stats">
+      <span class="qstat-tri" id="statTri">△ 실행중 0</span>
+      <span class="qstat-chk" id="statChk">✓ 완성 0</span>
+    </div>
+  </section>
 
   <nav class="tabs" id="mainTabs">
     <button class="tab-btn active" data-tab="mission">사명·꿈</button>
@@ -991,6 +1035,120 @@
     flashSaved();
   });
   renderEdu();
+
+  // --- World-famous action quotes ---
+  const QUOTES = [
+    ['천 리 길도 한 걸음부터 시작된다.', '노자 (Lao Tzu)'],
+    ['실천이 없는 꿈은 그저 소망일 뿐이다. 지금 작게라도 시작하라.', '마하트마 간디 (Mahatma Gandhi)'],
+    ['언제나 해내기 전까지는 불가능해 보인다.', '넬슨 만델라 (Nelson Mandela)'],
+    ['가장 좋은 출발 시점은 20년 전이었고, 두 번째는 바로 지금이다.', '중국 속담'],
+    ['우리가 반복해서 하는 것이 곧 우리 자신이다. 탁월함은 행위가 아니라 습관이다.', '아리스토텔레스 (Aristotle)'],
+    ['미래를 예측하는 가장 좋은 방법은 미래를 직접 만드는 것이다.', '에이브러햄 링컨 (Abraham Lincoln)'],
+    ['천재는 1%의 영감과 99%의 땀으로 이루어진다.', '토마스 에디슨 (Thomas Edison)'],
+    ['승리는 끝이 아니고 실패는 치명적이지 않다. 중요한 것은 계속 나아가는 용기다.', '윈스턴 처칠 (Winston Churchill)'],
+    ['알기만 해서는 충분하지 않다. 반드시 적용해야 한다.', '이소룡 (Bruce Lee)'],
+    ['앞으로 나아가는 비결은 일단 시작하는 것이다.', '마크 트웨인 (Mark Twain)'],
+    ['작은 일에 충실한 사람이 큰 일도 이룬다.', '마르쿠스 아우렐리우스 (Marcus Aurelius)'],
+    ['행동하지 않는 데는 변명이 없다. 오늘의 한 걸음이 내일의 실력을 만든다.', '세네카 (Seneca)']
+  ];
+  let qIdx = 0;
+  try {
+    const savedIdx = parseInt(localStorage.getItem('b3p_quote_idx') || '0', 10);
+    if (!isNaN(savedIdx)) qIdx = savedIdx % QUOTES.length;
+  } catch(e) {}
+  function renderQuote() {
+    const [txt, auth] = QUOTES[qIdx];
+    const tEl = document.getElementById('quoteText');
+    const aEl = document.getElementById('quoteAuthor');
+    if (tEl) tEl.textContent = '"' + txt + '"';
+    if (aEl) aEl.textContent = '— ' + auth + '  (' + (qIdx + 1) + '/' + QUOTES.length + ')';
+  }
+  const qBtn = document.getElementById('quoteNextBtn');
+  if (qBtn) {
+    qBtn.addEventListener('click', () => {
+      qIdx = (qIdx + 1) % QUOTES.length;
+      try { localStorage.setItem('b3p_quote_idx', String(qIdx)); } catch(e) {}
+      renderQuote();
+    });
+  }
+  renderQuote();
+
+  // --- △ 실행중 / ✓ 완성 status toggles on every field ---
+  const ST_MAP = {
+    '': { label: '○ 대기', cls: '' },
+    'run': { label: '△ 실행중', cls: 'st-run' },
+    'done': { label: '✓ 완성', cls: 'st-done' }
+  };
+  const ST_NEXT = { '': 'run', 'run': 'done', 'done': '' };
+  function getStatus(key) {
+    try { return localStorage.getItem('b3p_st_' + key) || ''; } catch(e) { return ''; }
+  }
+  function setStatus(key, val) {
+    try { localStorage.setItem('b3p_st_' + key, val); } catch(e) {}
+  }
+  function applyStBtn(btn, val) {
+    const m = ST_MAP[val] || ST_MAP[''];
+    btn.className = 'st-toggle' + (m.cls ? ' ' + m.cls : '');
+    btn.textContent = m.label;
+  }
+  function updateStatusTotals() {
+    let tri = 0, chk = 0;
+    document.querySelectorAll('.st-toggle').forEach(b => {
+      if (b.classList.contains('st-run')) tri++;
+      else if (b.classList.contains('st-done')) chk++;
+    });
+    const tEl = document.getElementById('statTri');
+    const cEl = document.getElementById('statChk');
+    if (tEl) tEl.textContent = '△ 실행중 ' + tri;
+    if (cEl) cEl.textContent = '✓ 완성 ' + chk;
+  }
+  // Attach to every label.fld
+  document.querySelectorAll('label.fld').forEach((lbl, idx) => {
+    const next = lbl.nextElementSibling;
+    const key = (next && next.dataset && next.dataset.k) ? next.dataset.k : ('fld_' + idx);
+    const row = document.createElement('div');
+    row.className = 'fld-row';
+    lbl.parentNode.insertBefore(row, lbl);
+    row.appendChild(lbl);
+    lbl.style.margin = '10px 0 4px';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'st-toggle';
+    btn.title = '눌러서 ○ 대기 → △ 실행중 → ✓ 완성 전환';
+    applyStBtn(btn, getStatus(key));
+    btn.addEventListener('click', () => {
+      const nv = ST_NEXT[getStatus(key)] || '';
+      setStatus(key, nv);
+      applyStBtn(btn, nv);
+      updateStatusTotals();
+      flashSaved();
+    });
+    row.appendChild(btn);
+  });
+  // Attach to every .yr-tag (5개년 boxes)
+  document.querySelectorAll('.yr-tag').forEach((tag, idx) => {
+    const next = tag.nextElementSibling;
+    const key = (next && next.dataset && next.dataset.k) ? next.dataset.k : ('yr_' + idx);
+    const row = document.createElement('div');
+    row.className = 'fld-row';
+    row.style.marginBottom = '4px';
+    tag.parentNode.insertBefore(row, tag);
+    tag.style.marginBottom = '0';
+    row.appendChild(tag);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'st-toggle';
+    applyStBtn(btn, getStatus(key));
+    btn.addEventListener('click', () => {
+      const nv = ST_NEXT[getStatus(key)] || '';
+      setStatus(key, nv);
+      applyStBtn(btn, nv);
+      updateStatusTotals();
+      flashSaved();
+    });
+    row.appendChild(btn);
+  });
+  updateStatusTotals();
 })();
 </script>
 </body>
