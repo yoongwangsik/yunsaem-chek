@@ -1156,14 +1156,14 @@
   function renderPaletteButtons() {
     const pal = document.getElementById('colorPalette');
     if (!pal) return;
+    pal.style.cssText = 'display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;';
     pal.innerHTML = '';
     wkCats.forEach(cat => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'cp-btn' + (activeColor === cat.id ? ' active' : '');
       b.dataset.c = cat.id;
-      b.style.background = cat.color;
-      b.style.color = '#0f172a';
+      b.style.cssText = `background:${cat.color};color:#0f172a;flex:1 0 auto;min-height:36px;padding:4px 10px;font-size:13px;font-weight:900;white-space:nowrap;border-radius:8px;`;
       b.textContent = cat.name || '이름 없음';
       b.addEventListener('click', () => {
         activeColor = cat.id;
@@ -1171,16 +1171,6 @@
       });
       pal.appendChild(b);
     });
-    const clr = document.createElement('button');
-    clr.type = 'button';
-    clr.className = 'cp-btn cp-none' + (activeColor === '' ? ' active' : '');
-    clr.dataset.c = '';
-    clr.textContent = '지우기';
-    clr.addEventListener('click', () => {
-      activeColor = '';
-      pal.querySelectorAll('.cp-btn').forEach(x => x.classList.toggle('active', x === clr));
-    });
-    pal.appendChild(clr);
   }
 
   function renderColorCatsEditor() {
