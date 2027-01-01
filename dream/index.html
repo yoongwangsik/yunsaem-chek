@@ -397,6 +397,12 @@
     background: transparent; color: #7dd3fc;
     font-size: 12px; font-weight: 800; cursor: pointer;
   }
+  .help-fold { margin: 0 0 10px; background: #0f172a; border: 1px solid #38bdf866; border-radius: 10px; padding: 0; overflow: hidden; }
+  .help-fold summary { list-style: none; cursor: pointer; padding: 8px 12px; font-size: 13px; font-weight: 800; color: #7dd3fc; display: flex; align-items: center; justify-content: space-between; }
+  .help-fold summary::-webkit-details-marker { display: none; }
+  .help-fold summary::after { content: '펼치기 ▾'; font-size: 11.5px; color: #94a3b8; }
+  .help-fold[open] summary::after { content: '접기 ▴'; }
+  .help-fold .help-body { padding: 0 12px 10px; font-size: 12.5px; line-height: 1.55; color: #cbd5e1; border-top: 1px dashed #334155; padding-top: 8px; }
 </style>
 </head>
 <body>
@@ -442,6 +448,7 @@
 
   <!-- 1. 사명·버킷리스트 -->
   <section class="panel active" id="panel-mission">
+    <details class="help-fold"><summary>❓ 사명·꿈 사용법 보기</summary><div class="help-body">• 내가 왜 사는지, 10년 뒤 어떤 삶을 살고 싶은지 한 줄로 적는 곳이에요.<br>• 각 줄 오른쪽 <b>[○ 대기 | △ 실행중 | ✓ 완성]</b> 버튼으로 진행 상태를 표시하면 <b>한눈에</b> 탭에 자동 집계돼요.</div></details>
     <div class="guide-box">
       <b>📖 1. 사명·꿈 작성법</b> · 나의 큰 나침반이에요.<br>
       ① STEP 1~3을 먼저 가볍게 적고 → ② STEP 4의 3칸(누구/무엇/어떻게)을 합쳐 <b>사명 한 줄(30자)</b>을 완성하세요.<br>
@@ -489,6 +496,7 @@
 
   <!-- 2. 한눈에 요약 대시보드 -->
   <section class="panel" id="panel-overview">
+    <details class="help-fold"><summary>❓ 한눈에 사용법 보기</summary><div class="help-body">• 8개 메뉴 전체의 진행률(%)과 핵심 목표를 한 화면에서 확인하는 대시보드예요.<br>• 아무 카드나 누르면 그 메뉴로 바로 이동하고, 맨 아래 <b>🗂 과거 기록 보관함</b>에서 날짜별 스냅샷과 파일 백업을 관리할 수 있어요.</div></details>
     <div class="guide-box">
       <b>🧭 한눈에 보기</b> · 상위 메뉴의 핵심 내용을 한 화면에 모았어요. <b>카드를 톡 누르면 해당 메뉴로 바로 이동</b>합니다!
     </div>
@@ -497,6 +505,7 @@
 
   <!-- 3. 12주 집중 실행 & WOOP -->
   <section class="panel" id="panel-w12">
+    <details class="help-fold"><summary>❓ 12주·WOOP 사용법 보기</summary><div class="help-body">• 1년을 기다리지 않고 <b>12주(3개월)</b> 단위로 집중 실행하는 표예요. 목표 달성률 85% 이상이 성공 기준이에요.<br>• 아래 <b>WOOP</b> 카드에 소원·결과·장애물·해결 계획을 적고, <b>+ 새 항목(일거리) 추가</b> 버튼으로 원하는 항목을 늘릴 수 있어요.</div></details>
     <div class="guide-box">
       <b>📖 5. 12주·WOOP 작성법</b> · 미루지 않고 실제로 해내는 핵심 탭이에요.<br>
       ① 표 왼쪽에 <b>핵심 행동 3~6개</b>를 숫자로 적어요 (예: 주 3회 걷기, 신규 고객 5명 초대).<br>
@@ -526,6 +535,7 @@
 
   <!-- 2. 5개년 계획표 -->
   <section class="panel" id="panel-five">
+    <details class="help-fold"><summary>❓ 5개년 사용법 보기</summary><div class="help-body">• <b>2027~2031년</b> 5년 동안 영역별로 이루고 싶은 큰 그림을 연도별로 채우는 표예요.<br>• 너무 완벽하게 쓰려 하지 말고 한 줄 키워드부터 적어 두고, 줄별 <b>[○|△|✓]</b>로 관리하세요.</div></details>
     <div class="guide-box">
       <b>📖 3. 5개년(2027~2031) 작성법</b> · 멀리 보고 오늘을 정하는 탭이에요.<br>
       ① <b>2031년(5년 후 목표)</b> 칸부터 먼저 한 줄씩 적으세요.<br>
@@ -544,6 +554,7 @@
 
   <!-- 3. 2027 연간계획 -->
   <section class="panel" id="panel-year2027">
+    <details class="help-fold"><summary>❓ 2027년 사용법 보기</summary><div class="help-body">• 2027년 한 해 동안 사업·건강·가족·재정 등 8대 영역의 핵심 목표를 정리하는 페이지예요.<br>• 줄이 더 필요하면 <b>+ 줄 추가</b>를 누르고, 진행 중인 항목은 <b>△ 실행중</b>으로 바꿔 두세요.</div></details>
     <div class="guide-box">
       <b>📖 4. 2027년 연간계획 작성법</b> · 올해의 메인 설계도예요.<br>
       ① 위쪽 <b>Business / Private / Key Words</b>에 올해 핵심 3줄을 먼저 적어요.<br>
@@ -569,6 +580,7 @@
 
   <!-- 4. 월간·분기 계획 -->
   <section class="panel" id="panel-month">
+    <details class="help-fold"><summary>❓ 월간·KPT 사용법 보기</summary><div class="help-body">• 1~12월 월별 목표와 분기 회고(<b>K</b> 유지할 것 · <b>P</b> 아쉬운 것 · <b>T</b> 다음 시도)를 적는 곳이에요.<br>• 매달 말일에 5분만 들러 체크하면 한 해 흐름이 또렷하게 보여요.</div></details>
     <div class="guide-box">
       <b>📖 6. 월간·KPT 작성법</b> · 연간 목표를 달마다 쪼개고 돌아보는 탭이에요.<br>
       ① 파란 <b>Q1~Q4</b>에 분기 핵심 목표 1~2개만 짧게 적어요.<br>
@@ -593,6 +605,7 @@
 
   <!-- 5. 주간 5색 컬러체크 -->
   <section class="panel" id="panel-weekly">
+    <details class="help-fold"><summary>❓ 주간5색 사용법 보기</summary><div class="help-body">• 시간표 칸을 <b>직접 눌러 계획을 적고</b>, 위쪽 색칠 버튼(<b>🎨</b>)을 터치해 항목 색깔을 바꾸세요.<br>• <b>✏️ 항목 관리</b>에서 색 이름·색상을 내 생활에 맞게 추가·수정·삭제할 수 있고, 아래에서 <b>오늘의 핵심 3가지·회고</b>도 함께 챙겨요.</div></details>
     <div class="guide-box">
       <b>📖 7. 주간5색 작성법</b> · 매일·매주 가장 자주 여는 실행 탭이에요.<br>
       ① 위 4칸(목표 · 배움 · 꼭 챙길 것 · 감사)을 한 줄씩 적어요.<br>
@@ -683,6 +696,7 @@
 
   <!-- 6. 교육·자격 기록 -->
   <section class="panel" id="panel-edu">
+    <details class="help-fold"><summary>❓ 교육·자격 사용법 보기</summary><div class="help-body">• 수강 중인 강의, 세미나, 취득하려는 자격증 일정을 기록하는 곳이에요.<br>• 아래 추가 버튼으로 새 교육·자격을 계속 쌓고 필요 없는 항목은 <b>삭제</b>할 수 있어요.</div></details>
     <div class="guide-box">
       <b>📖 8. 교육·자격 작성법</b> · 내 전문성과 이력을 모아 두는 곳이에요.<br>
       ① 아래 <b>자격증/면허</b> 또는 <b>교육훈련</b>을 고르고 날짜·이름·기관을 입력하세요.<br>
@@ -701,6 +715,7 @@
 
   <!-- 9. 독서 & 이달의 추천 도서 -->
   <section class="panel" id="panel-reading">
+    <details class="help-fold"><summary>❓ 독서 사용법 보기</summary><div class="help-body">• 위 <b>8개 분야</b> 버튼을 눌러 추천 도서를 살펴보고, 마음에 드는 책은 <b>내 독서 목록에 담기</b>를 누르세요.<br>• 담은 책은 <b>[○ 읽을 책 | △ 읽는 중 | ✓ 완독]</b>으로 관리하며 완독 수를 자동으로 세어 줘요.</div></details>
     <div class="guide-box">
       <b>📖 9. 독서 작성법</b> · 읽고 싶은 책을 담고, 한 줄 깨달음과 실천까지 챙겨요.<br>
       ① 아래 <b>이달의 추천 도서</b>에서 마음에 드는 책의 <b>+ 내 목록에 담기</b>를 누르세요.<br>
