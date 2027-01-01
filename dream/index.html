@@ -609,8 +609,21 @@
     </div>
 
     <div class="card">
-      <h2>위클리 5색 컬러체크 (시간 칸 누르기)</h2>
-      <p class="hint">위 색상을 고르고 칸 맨 위 작은 줄(🎨)을 누르면 색칠되고, 칸 안의 빈칸에 계획을 <b>직접 입력</b>할 수 있어요! (하루시간과 자동 연동)</p>
+      <div class="fld-row" style="margin-bottom:4px;">
+        <h2 style="margin:0;">위클리 5색 컬러체크</h2>
+        <button type="button" id="toggleColorNamesBtn" style="min-height:32px;padding:4px 10px;border-radius:8px;border:1.5px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-size:12.5px;font-weight:800;cursor:pointer;">✏️ 5색 제목 수정</button>
+      </div>
+      <div id="colorNamesEditor" style="display:none;background:#0b1220;border:1.5px solid #38bdf888;border-radius:10px;padding:8px;margin-bottom:8px;">
+        <div style="font-size:12px;color:#7dd3fc;font-weight:800;margin-bottom:6px;">각 색의 제목을 수정하면 시간표 · 합계 · 하루시간에 자동 반영돼요!</div>
+        <div class="grid-2" style="gap:6px;">
+          <input type="text" class="cn-inp" data-cn="pink" placeholder="분홍 제목 (예: 주업무)" style="border-left:6px solid var(--pink);min-height:36px;font-size:13.5px;font-weight:800;">
+          <input type="text" class="cn-inp" data-cn="orange" placeholder="주황 제목 (예: 보조업무)" style="border-left:6px solid var(--orange);min-height:36px;font-size:13.5px;font-weight:800;">
+          <input type="text" class="cn-inp" data-cn="green" placeholder="연두 제목 (예: 개인)" style="border-left:6px solid var(--green);min-height:36px;font-size:13.5px;font-weight:800;">
+          <input type="text" class="cn-inp" data-cn="sky" placeholder="하늘 제목 (예: 자기계발)" style="border-left:6px solid var(--sky);min-height:36px;font-size:13.5px;font-weight:800;">
+          <input type="text" class="cn-inp" data-cn="purple" placeholder="보라 제목 (예: 인맥)" style="border-left:6px solid var(--purple);min-height:36px;font-size:13.5px;font-weight:800;">
+        </div>
+      </div>
+      <p class="hint">칸 안의 <b>색 터치</b>를 누를 때마다 색이 바뀌고, <b>계획</b> 칸에 직접 글씨를 쓸 수 있어요! (하루시간과 자동 연동)</p>
       <div class="color-palette" id="colorPalette">
         <button class="cp-btn cp-pink active" data-c="pink">분홍 주업무</button>
         <button class="cp-btn cp-orange" data-c="orange">주황 보조업무</button>
@@ -1119,6 +1132,22 @@
     });
   });
 
+  const DEFAULT_COLOR_NAMES = {
+    pink: '주업무',
+    orange: '보조업무',
+    green: '개인',
+    sky: '자기계발',
+    purple: '인맥'
+  };
+  const COLOR_BASE = { pink: '분홍', orange: '주황', green: '연두', sky: '하늘', purple: '보라' };
+  const COLOR_EMOJI = { pink: '💗', orange: '🧡', green: '💚', sky: '💙', purple: '💜' };
+  function getWkColorName(c) {
+    try {
+      const v = localStorage.getItem('b3p_wk_cname_' + c);
+      if (v !== null && v.trim() !== '') return v.trim();
+    } catch(e) {}
+    return DEFAULT_COLOR_NAMES[c] || c;
+  }
   const colorLabels = {
     pink: ['분홍', 'var(--pink)'],
     orange: ['주황', 'var(--orange)'],
@@ -1126,6 +1155,39 @@
     sky: ['하늘', 'var(--sky)'],
     purple: ['보라', 'var(--purple)']
   };
+  function syncAllColorNames() {
+    Object.keys(DEFAULT_COLOR_NAMES).forEach(c => {
+      const nm = getWkColorName(c);
+      colorLabels[c][0] = nm;
+      const btn = document.querySelector(`#colorPalette .cp-btn[data-c="${c}"]`);
+      if (btn) btn.textContent = `${COLOR_BASE[c]} ${nm}`;
+    });
+    document.querySelectorAll('td.slot').forEach(td => {
+      const c = td.dataset.c || '';
+      const pb = td.querySelector('.wk-cell-paint');
+      if (pb) pb.textContent = c ? getWkColorName(c) : '색 터치';
+    });
+    if (typeof renderColorSummary === 'function') renderColorSummary();
+    if (window.__refreshDailyCatNames) window.__refreshDailyCatNames();
+  }
+  const toggleColorNamesBtn = document.getElementById('toggleColorNamesBtn');
+  const colorNamesEditor = document.getElementById('colorNamesEditor');
+  if (toggleColorNamesBtn && colorNamesEditor) {
+    toggleColorNamesBtn.addEventListener('click', () => {
+      const open = colorNamesEditor.style.display === 'none';
+      colorNamesEditor.style.display = open ? 'block' : 'none';
+      toggleColorNamesBtn.textContent = open ? '✅ 수정 닫기' : '✏️ 5색 제목 수정';
+    });
+  }
+  document.querySelectorAll('.cn-inp').forEach(inp => {
+    const c = inp.dataset.cn;
+    try { inp.value = getWkColorName(c); } catch(e) {}
+    inp.addEventListener('input', () => {
+      try { localStorage.setItem('b3p_wk_cname_' + c, inp.value.trim()); } catch(e) {}
+      syncAllColorNames();
+      flashSaved();
+    });
+  });
   const wkTable = document.getElementById('weekTable');
   // Highlight today's weekday column (KST) in 주간5색
   const _nowKst = new Date(Date.now() + (9 * 60 + new Date().getTimezoneOffset()) * 60000);
@@ -1217,7 +1279,7 @@
     let tInit = '';
     try { tInit = localStorage.getItem(`b3p_wk_txt_${di}_${h}`) || ''; } catch(e) {}
     const WK_CYCLE = ['', 'pink', 'orange', 'green', 'sky', 'purple'];
-    const WK_LBL = { '': '색 터치', pink: '분홍', orange: '주황', green: '연두', sky: '하늘', purple: '보라' };
+    const WK_LBL = { '': '색 터치', pink: getWkColorName('pink'), orange: getWkColorName('orange'), green: getWkColorName('green'), sky: getWkColorName('sky'), purple: getWkColorName('purple') };
     td.innerHTML = `<div class="wk-cell-paint" title="눌러서 색 변경">${WK_LBL[saved || ''] || '색 터치'}</div><input type="text" class="wk-cell-inp" placeholder="계획" aria-label="${days[di]} ${String(h).padStart(2,'0')}시 계획">`;
     const paintBar = td.querySelector('.wk-cell-paint');
     const cellInp = td.querySelector('.wk-cell-inp');
@@ -1234,7 +1296,7 @@
         td.dataset.c = '';
         try { localStorage.setItem(k, ''); } catch(e) {}
       }
-      paintBar.textContent = WK_LBL[nextColor] || '색 터치';
+      paintBar.textContent = nextColor ? getWkColorName(nextColor) : '색 터치';
       selectWkCell(di, h);
       renderColorSummary();
       if (window.__syncDailyFromWk) {
@@ -1269,6 +1331,7 @@
       applyWkColor(nextColor);
     });
   });
+  syncAllColorNames();
   selectWkCell(todayWkDi, 7);
   renderColorSummary();
   document.querySelectorAll('.tab-btn[data-tab="weekly"]').forEach(b => {
@@ -1594,14 +1657,21 @@
       const dt = new Date(Date.UTC(y, m - 1, d + delta));
       return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
     }
-    const CATS = [
-      ['', '색 선택'],
-      ['r', '💗 분홍·업무'],
-      ['y', '🧡 주황·가정'],
-      ['g', '💚 연두·자기계발'],
-      ['b', '💙 하늘·여유'],
-      ['p', '💜 보라·약속']
-    ];
+    function getDailyCats() {
+      return [
+        ['', '색 선택'],
+        ['r', `${COLOR_EMOJI.pink} ${getWkColorName('pink')}`],
+        ['y', `${COLOR_EMOJI.orange} ${getWkColorName('orange')}`],
+        ['g', `${COLOR_EMOJI.green} ${getWkColorName('green')}`],
+        ['b', `${COLOR_EMOJI.sky} ${getWkColorName('sky')}`],
+        ['p', `${COLOR_EMOJI.purple} ${getWkColorName('purple')}`]
+      ];
+    }
+    let CATS = getDailyCats();
+    window.__refreshDailyCatNames = function() {
+      CATS = getDailyCats();
+      if (typeof renderDay === 'function') renderDay();
+    };
     const WK_TO_DAILY = { pink: 'r', orange: 'y', green: 'g', sky: 'b', purple: 'p' };
     const DAILY_TO_WK = { r: 'pink', y: 'orange', g: 'green', b: 'sky', p: 'purple' };
     const DAY_NAMES = ['월','화','수','목','금','토','일'];
