@@ -563,6 +563,19 @@
         <button class="btn-primary" id="addStaffBtn" style="margin-top:8px;">+ 직원 추가</button>
       </div>
     </div>
+
+    <div class="card" style="margin-top:10px;border:1.5px solid #38bdf8;">
+      <div class="sec-head" style="flex-wrap:wrap;gap:6px;">
+        <h2 style="margin:0;font-size:15.5px;color:#7dd3fc;">📅 월간 출근 기록 체크표</h2>
+        <div style="display:flex;align-items:center;gap:4px;">
+          <button type="button" id="attPrevBtn" style="min-height:30px;padding:0 9px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-weight:900;cursor:pointer;">◀</button>
+          <span id="attMonthLbl" style="font-size:13.5px;font-weight:900;color:#fde68a;min-width:68px;text-align:center;">2027-01</span>
+          <button type="button" id="attNextBtn" style="min-height:30px;padding:0 9px;border-radius:6px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-weight:900;cursor:pointer;">▶</button>
+        </div>
+      </div>
+      <p class="hint" style="margin:4px 0 8px;">칸을 톡 누를 때마다 <b>빈칸 → ○ 출근 → △ 지각 → ✕ 결근 → 휴 휴무</b>로 바뀌고, 오른쪽 월 합계가 자동 계산됩니다. (가로로 밀어 보세요)</p>
+      <div id="attTableWrap" style="overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #334155;border-radius:8px;background:#0b1220;"></div>
+    </div>
   </section>
   <!-- 4-way hairstyle gallery modal -->
   <div class="gal-modal" id="galModal">
@@ -1753,6 +1766,76 @@
       });
     }
     renderStaff();
+
+    // --- 📅 월간 출근 기록 체크표 (hs_attend_v1) ---
+    const ATT_KEY = 'hs_attend_v1';
+    const attWrap = document.getElementById('attTableWrap');
+    const attLbl = document.getElementById('attMonthLbl');
+    const attPrev = document.getElementById('attPrevBtn');
+    const attNext = document.getElementById('attNextBtn');
+    if (attWrap) {
+      const kstNow = new Date(Date.now() + 9 * 3600000);
+      let attY = kstNow.getUTCFullYear();
+      let attM = kstNow.getUTCMonth() + 1;
+      const todayD = kstNow.getUTCDate();
+      const todayYM = `${kstNow.getUTCFullYear()}-${String(kstNow.getUTCMonth() + 1).padStart(2, '0')}`;
+      let attData = loadJson(ATT_KEY, {});
+      if (!attData || typeof attData !== 'object') attData = {};
+      const MARKS = ['', '○', '△', '✕', '휴'];
+      const MCOL = { '': '#1e293b', '○': '#065f46', '△': '#92400e', '✕': '#991b1b', '휴': '#334155' };
+      const MTCOL = { '': '#64748b', '○': '#6ee7b7', '△': '#fcd34d', '✕': '#fca5a5', '휴': '#cbd5e1' };
+
+      function renderAttend() {
+        const ym = `${attY}-${String(attM).padStart(2, '0')}`;
+        if (attLbl) attLbl.textContent = ym;
+        const days = new Date(attY, attM, 0).getDate();
+        let html = `<table style="border-collapse:collapse;font-size:11.5px;min-width:${days * 30 + 210}px;width:100%;"><thead><tr>`;
+        html += `<th style="position:sticky;left:0;z-index:2;background:#1e293b;color:#f8fafc;padding:6px 8px;border:1px solid #334155;min-width:86px;text-align:left;">직원</th>`;
+        for (let d = 1; d <= days; d++) {
+          const isToday = (ym === todayYM && d === todayD);
+          html += `<th style="padding:4px 2px;border:1px solid #334155;min-width:28px;background:${isToday ? '#d97706' : '#1e293b'};color:${isToday ? '#fff' : '#cbd5e1'};">${d}</th>`;
+        }
+        html += `<th style="padding:4px 6px;border:1px solid #334155;background:#0f172a;color:#6ee7b7;">○</th>`;
+        html += `<th style="padding:4px 6px;border:1px solid #334155;background:#0f172a;color:#fcd34d;">△</th>`;
+        html += `<th style="padding:4px 6px;border:1px solid #334155;background:#0f172a;color:#fca5a5;">✕</th>`;
+        html += `<th style="padding:4px 6px;border:1px solid #334155;background:#0f172a;color:#cbd5e1;">휴</th>`;
+        html += `</tr></thead><tbody>`;
+        staff.forEach(p => {
+          let cO = 0, cT = 0, cX = 0, cH = 0;
+          html += `<tr><td style="position:sticky;left:0;z-index:1;background:#0f172a;color:#f8fafc;font-weight:800;padding:5px 7px;border:1px solid #334155;white-space:nowrap;">${p.name}</td>`;
+          for (let d = 1; d <= days; d++) {
+            const key = `${ym}_${p.id}_${d}`;
+            const val = attData[key] || '';
+            if (val === '○') cO++;
+            else if (val === '△') cT++;
+            else if (val === '✕') cX++;
+            else if (val === '휴') cH++;
+            html += `<td data-akey="${key}" style="text-align:center;border:1px solid #334155;background:${MCOL[val]};color:${MTCOL[val]};font-weight:900;padding:0;height:30px;cursor:pointer;user-select:none;">${val}</td>`;
+          }
+          html += `<td style="text-align:center;border:1px solid #334155;color:#6ee7b7;font-weight:900;">${cO}</td>`;
+          html += `<td style="text-align:center;border:1px solid #334155;color:#fcd34d;font-weight:900;">${cT}</td>`;
+          html += `<td style="text-align:center;border:1px solid #334155;color:#fca5a5;font-weight:900;">${cX}</td>`;
+          html += `<td style="text-align:center;border:1px solid #334155;color:#cbd5e1;font-weight:900;">${cH}</td></tr>`;
+        });
+        html += `</tbody></table>`;
+        attWrap.innerHTML = html;
+        attWrap.querySelectorAll('td[data-akey]').forEach(td => {
+          td.addEventListener('click', () => {
+            const k = td.dataset.akey;
+            const cur = attData[k] || '';
+            const nxt = MARKS[(MARKS.indexOf(cur) + 1) % MARKS.length];
+            if (nxt) attData[k] = nxt; else delete attData[k];
+            saveJson(ATT_KEY, attData);
+            renderAttend();
+          });
+        });
+      }
+      if (attPrev) attPrev.addEventListener('click', () => { attM--; if (attM < 1) { attM = 12; attY--; } renderAttend(); });
+      if (attNext) attNext.addEventListener('click', () => { attM++; if (attM > 12) { attM = 1; attY++; } renderAttend(); });
+      renderAttend();
+      const origRenderStaff = renderStaff;
+      renderStaff = function() { origRenderStaff(); renderAttend(); };
+    }
   })();
 })();
 </script>
