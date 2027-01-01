@@ -701,7 +701,7 @@
     const desVal = bDesigner.value || '';
     const checkSpecific = desVal && !desVal.includes('지명 없음');
     const bookedTimes = new Set(
-      bookings.filter(b => b.date === dateVal && b.status !== '취소' && (!checkSpecific || b.designer === desVal)).map(b => b.time)
+      bookings.filter(b => b.date === dateVal && b.status !== '취소' && b.status !== '노쇼' && (!checkSpecific || b.designer === desVal)).map(b => b.time)
     );
     const grid = document.getElementById('slotGrid');
     grid.innerHTML = '';
@@ -936,27 +936,63 @@
       wrap.innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px;">등록된 예약이 없습니다.</div>';
       return;
     }
-    wrap.innerHTML = rows.map(b => `
-      <div class="bk-row">
+    wrap.innerHTML = rows.map(b => {
+      const dDone = !!b.designerDone;
+      const aDone = !!b.adminConfirmed;
+      const isCancelled = b.status === '취소' || b.status === '노쇼';
+      return `
+      <div class="bk-row" style="border-color:${isCancelled ? '#ef444466' : (aDone ? '#34d399' : (dDone ? '#38bdf8' : 'var(--line)'))};">
         <div class="bk-head">
           <span>${b.date} ${b.time} · ${b.name}</span>
-          <div style="display:flex;gap:5px;">
-            <button class="st-btn st-${b.status}" data-toggle="${b.id}">${b.status}</button>
+          <div style="display:flex;gap:4px;">
+            <span class="st-btn st-${isCancelled ? '취소' : b.status}" style="cursor:default;">${b.status}</span>
             <button class="st-btn" style="background:#dc2626;color:#fff;" data-delbk="${b.id}">삭제</button>
           </div>
         </div>
         <div style="font-size:13.5px;color:#cbd5e1;margin-top:4px;">${b.svcName} (${(b.price||0).toLocaleString()}원) · ${b.designer}</div>
-        <div style="font-size:13px;color:var(--muted);margin-top:2px;">📞 ${b.phone}</div>
-        <input type="text" data-bkmemo="${b.id}" value="${(b.memo||'').replace(/"/g,'&quot;')}" placeholder="시술 메모 / 염색 약 번호 등 기록" style="min-height:36px;font-size:13px;margin-top:6px;">
-      </div>
-    `).join('');
-    wrap.querySelectorAll('[data-toggle]').forEach(btn => {
+        <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">📞 ${b.phone}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;">
+          <button type="button" class="st-btn" style="background:${dDone ? '#0284c7' : '#1e293b'};color:${dDone ? '#fff' : '#cbd5e1'};border:1px solid #38bdf8;" data-ddone="${b.id}">${dDone ? '✅ 디자이너 완료됨' : '✂️ 디자이너 완료'}</button>
+          <button type="button" class="st-btn" style="background:${aDone ? '#059669' : '#1e293b'};color:${aDone ? '#fff' : '#fde68a'};border:1px solid #34d399;" data-adone="${b.id}">${aDone ? '👑 원장님 확정됨' : '👑 최종 확정'}</button>
+          <button type="button" class="st-btn" style="background:${isCancelled ? '#7f1d1d' : '#334155'};color:#fecaca;border:1px solid #ef4444;" data-noshow="${b.id}">${isCancelled ? '↩ 예약 복구' : '🚫 노쇼·취소'}</button>
+        </div>
+        <input type="text" data-bkmemo="${b.id}" value="${(b.memo||'').replace(/"/g,'&quot;')}" placeholder="시술 메모 / 염색 약 번호 등 기록" style="min-height:36px;font-size:13px;margin-top:7px;">
+      </div>`;
+    }).join('');
+    wrap.querySelectorAll('[data-ddone]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const rec = bookings.find(x => x.id === btn.dataset.toggle);
+        const rec = bookings.find(x => x.id === btn.dataset.ddone);
         if (!rec) return;
-        rec.status = STATUS_NEXT[rec.status] || '확정';
-        saveBookings(bookings);
-        renderAdmin();
+        rec.designerDone = !rec.designerDone;
+        if (rec.designerDone && rec.status !== '취소' && rec.status !== '노쇼') {
+          rec.status = rec.adminConfirmed ? '완료' : '확정';
+        }
+        saveBookings(bookings); renderAdmin(); renderSlots();
+      });
+    });
+    wrap.querySelectorAll('[data-adone]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rec = bookings.find(x => x.id === btn.dataset.adone);
+        if (!rec) return;
+        rec.adminConfirmed = !rec.adminConfirmed;
+        if (rec.adminConfirmed) { rec.designerDone = true; rec.status = '완료'; }
+        else if (rec.status === '완료') rec.status = '확정';
+        saveBookings(bookings); renderAdmin(); renderSlots();
+      });
+    });
+    wrap.querySelectorAll('[data-noshow]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rec = bookings.find(x => x.id === btn.dataset.noshow);
+        if (!rec) return;
+        const wasCancelled = rec.status === '취소' || rec.status === '노쇼';
+        if (wasCancelled) {
+          rec.status = '확정';
+        } else {
+          rec.status = '노쇼';
+          rec.designerDone = false;
+          rec.adminConfirmed = false;
+        }
+        saveBookings(bookings); renderAdmin(); renderSlots();
       });
     });
     wrap.querySelectorAll('[data-delbk]').forEach(btn => {
