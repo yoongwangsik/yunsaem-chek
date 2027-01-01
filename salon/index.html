@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>헤어살롱 예약</title>
+<style>
+  :root {
+    --bg: #0c0f17;
+    --card: #161b28;
+    --card2: #0f1320;
+    --line: #2a3347;
+    --text: #f8fafc;
+    --muted: #9aa6bc;
+    --gold: #f5b942;
+    --gold-dark: #b45309;
+    --ok: #34d399;
+    --danger: #f87171;
+    --sky: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+    font-size: 15px; line-height: 1.45;
+  }
+  .wrap {
+    max-width: 900px; margin: 0 auto;
+    padding: 12px 12px calc(36px + env(safe-area-inset-bottom));
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 6px 2px 10px;
+  }
+  .brand h1 { margin: 0; font-size: 21px; font-weight: 800; color: var(--gold); letter-spacing: -0.3px; }
+  .brand p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  .sec-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 8px;
+  }
+  .sec-head h2 { margin: 0; }
+  .sec-edit-btn {
+    min-height: 36px; padding: 5px 11px; border-radius: 999px;
+    background: #1e293b; color: #fde68a; border: 1.5px solid var(--gold);
+    font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  }
+  .sec-edit-btn.on { background: var(--gold); color: #1c1917; border-color: #fde68a; }
+  .sec-editor { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #3b465e; }
+  .sec-editor.open { display: block; }
+  .status-badge {
+    font-size: 12px; font-weight: 800; padding: 5px 10px;
+    border-radius: 999px; background: #1e293b; color: var(--ok);
+    border: 1px solid #34d39966; white-space: nowrap;
+  }
+  nav.tabs {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px; position: sticky; top: 0; z-index: 20;
+    background: var(--bg); padding: 6px 0 10px;
+  }
+  .tab-btn {
+    min-height: 44px; padding: 6px 2px;
+    background: var(--card); color: var(--text);
+    border: 1px solid var(--line); border-radius: 10px;
+    font-size: 13.5px; font-weight: 800; cursor: pointer;
+    white-space: nowrap;
+  }
+  .tab-btn.active {
+    background: var(--gold); color: #1c1917; border-color: #fde68a;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 13px; padding: 13px; margin-bottom: 10px;
+  }
+  .card h2 {
+    margin: 0 0 8px; font-size: 16.5px; font-weight: 800; color: #fde68a;
+  }
+  .hint { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+  label.fld {
+    display: block; font-size: 13.5px; font-weight: 700;
+    color: #e2e8f0; margin: 10px 0 4px;
+  }
+  input[type="text"], input[type="date"], select, textarea {
+    width: 100%; background: var(--card2); color: var(--text);
+    border: 1px solid #3b465e; border-radius: 9px;
+    padding: 10px; font-size: 15px; font-family: inherit;
+    min-height: 44px;
+  }
+  textarea { min-height: 68px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); }
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 600px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip {
+    min-height: 38px; padding: 6px 12px; border-radius: 999px;
+    background: var(--card2); color: #e2e8f0; border: 1px solid var(--line);
+    font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
+  .chip.active { background: var(--gold); color: #1c1917; border-color: #fde68a; }
+  .slot-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px; margin-top: 6px;
+  }
+  @media (min-width: 600px) { .slot-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .slot-btn {
+    min-height: 44px; border-radius: 9px; font-size: 14px; font-weight: 800;
+    background: var(--card2); color: var(--text); border: 1px solid var(--line);
+    cursor: pointer;
+  }
+  .slot-btn.selected { background: var(--gold); color: #1c1917; border-color: #fde68a; }
+  .slot-btn.booked {
+    background: #1f2433; color: #64748b; text-decoration: line-through;
+    border-color: #1f2433; cursor: not-allowed;
+  }
+  .btn-primary {
+    min-height: 48px; width: 100%; border: none; border-radius: 10px;
+    background: var(--gold); color: #1c1917; font-size: 16px; font-weight: 900;
+    cursor: pointer; margin-top: 12px;
+  }
+  .btn-sub {
+    min-height: 42px; padding: 8px 12px; border-radius: 9px;
+    background: #1e293b; color: #f8fafc; border: 1px solid #3b465e;
+    font-size: 13.5px; font-weight: 800; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .menu-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--card2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 11px; margin-bottom: 7px;
+  }
+  .menu-item .m-name { font-size: 15.5px; font-weight: 800; }
+  .menu-item .m-meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .menu-item .m-price { font-size: 15.5px; font-weight: 900; color: var(--gold); white-space: nowrap; }
+  .style-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .style-card {
+    background: var(--card2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .style-top {
+    height: 120px; border-radius: 8px;
+    display: flex; align-items: flex-end; justify-content: flex-start;
+    padding: 6px 8px; font-size: 13px; font-weight: 900; letter-spacing: -0.3px;
+    color: #fff; text-shadow: 0 2px 5px rgba(0,0,0,0.92);
+    background-size: cover; background-position: center 18%;
+    position: relative; overflow: hidden;
+  }
+  .style-top::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(15,23,42,0.82) 0%, rgba(15,23,42,0.08) 55%, transparent 100%);
+  }
+  .style-top > span { position: relative; z-index: 1; }
+  .style-badge {
+    position: absolute; top: 6px; right: 6px; z-index: 2;
+    background: rgba(15,23,42,0.78); color: #fde68a; border: 1px solid rgba(245,158,11,0.7);
+    border-radius: 999px; font-size: 10px; font-weight: 800; padding: 2px 6px;
+  }
+  .gal-modal {
+    position: fixed; inset: 0; z-index: 999;
+    background: rgba(2,6,23,0.92);
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .gal-modal.open { display: flex; }
+  .gal-box {
+    width: 100%; max-width: 440px;
+    background: var(--card); border: 1px solid #3b465e; border-radius: 14px;
+    padding: 12px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .gal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .gal-title { font-size: 16px; font-weight: 900; color: #fde68a; }
+  .gal-close {
+    min-width: 36px; min-height: 36px; border-radius: 999px;
+    background: #1e293b; color: #f8fafc; border: 1px solid #475569;
+    font-size: 16px; font-weight: 800; cursor: pointer;
+  }
+  .gal-img-wrap {
+    position: relative; border-radius: 10px; overflow: hidden;
+    background: #0b1220; aspect-ratio: 4 / 5; max-height: 56vh;
+  }
+  .gal-img-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; }
+  .gal-nav-btn {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 38px; height: 38px; border-radius: 999px;
+    background: rgba(15,23,42,0.75); color: #fff; border: 1px solid rgba(255,255,255,0.28);
+    font-size: 20px; font-weight: 900; cursor: pointer;
+  }
+  .gal-nav-btn.prev { left: 8px; }
+  .gal-nav-btn.next { right: 8px; }
+  .gal-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .gal-tab {
+    min-height: 36px; border-radius: 8px; border: 1px solid #475569;
+    background: #1e293b; color: #e2e8f0; font-size: 12.5px; font-weight: 800; cursor: pointer;
+  }
+  .gal-tab.active { background: var(--gold); color: #1c1917; border-color: #fde68a; }
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px; margin-bottom: 10px;
+  }
+  .kpi {
+    background: var(--card2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 6px; text-align: center;
+  }
+  .kpi .k-num { font-size: 19px; font-weight: 900; color: var(--gold); }
+  .kpi .k-lbl { font-size: 12px; color: var(--muted); }
+  .bk-row {
+    background: var(--card2); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px; margin-bottom: 8px;
+  }
+  .bk-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-weight: 800; font-size: 15px;
+  }
+  .st-btn {
+    min-height: 36px; padding: 4px 10px; border-radius: 999px; border: none;
+    font-size: 12.5px; font-weight: 800; cursor: pointer;
+  }
+  .st-대기 { background: #334155; color: #f8fafc; }
+  .st-확정 { background: #38bdf8; color: #082f49; }
+  .st-완료 { background: #34d399; color: #022c22; }
+  .st-취소 { background: #f87171; color: #450a0a; }
+  .map-box {
+    background: #0b1220; border: 1px solid #3b465e; border-radius: 10px;
+    padding: 14px; text-align: center; margin-bottom: 10px;
+  }
+  .toast {
+    display: none; background: #064e3b; border: 1px solid #34d399;
+    color: #d1fae5; border-radius: 10px; padding: 11px; margin-top: 10px;
+    font-size: 14px; white-space: pre-line;
+  }
+  .toast.show { display: block; }
+  .note-box {
+    background: #1c1917; border: 1px solid #f59e0b66;
+    border-radius: 9px; padding: 9px 11px; font-size: 13px; color: #fde68a;
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1 id="shopTitle">헤어살롱 예약</h1>
+      <p id="shopSub">원하는 스타일 · 시간표 · 간편 예약 (샘플 상호·가격은 수정 가능)</p>
+    </div>
+    <div class="status-badge" id="openBadge">예약 가능</div>
+  </header>
+
+  <nav class="tabs" id="navTabs">
+    <button class="tab-btn active" data-tab="book">예약하기</button>
+    <button class="tab-btn" data-tab="price">가격·메뉴</button>
+    <button class="tab-btn" data-tab="style">헤어스타일</button>
+    <button class="tab-btn" data-tab="map">약도·매장</button>
+    <button class="tab-btn" data-tab="admin">예약표·관리</button>
+  </nav>
+
+  <!-- 1. 예약하기 -->
+  <section class="panel active" id="panel-book">
+    <div class="card">
+      <div class="sec-head">
+        <h2>1. 간편 예약 신청</h2>
+        <button type="button" class="sec-edit-btn" data-toggle-sec="ed-book">✏️ 시간표 수정</button>
+      </div>
+      <p class="hint">Fresha · Booksy 방식: 시술 → 디자이너 → 날짜·시간표 → 예약 완료까지 한 화면에서 끝나요.</p>
+      <div class="sec-editor" id="ed-book">
+        <label class="fld" for="ad_designers">디자이너 목록 (쉼표 `,`로 구분)</label>
+        <input type="text" id="ad_designers" placeholder="예: 원장님 (대표), 김실장, 지명 없음 (빠른 시간)">
+        <label class="fld" for="ad_slots">예약 가능 시간표 (쉼표 `,`로 구분)</label>
+        <textarea id="ad_slots" placeholder="예: 10:00, 10:30, 11:00, 13:00, ..."></textarea>
+        <button class="btn-primary" id="saveScheduleCfgBtn" style="margin-top:8px;">디자이너 · 시간표 저장</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="fld" for="b_service">시술 선택</label>
+          <select id="b_service"></select>
+        </div>
+        <div>
+          <label class="fld" for="b_designer">디자이너 선택</label>
+          <select id="b_designer">
+            <option value="원장님 (대표)">원장님 (대표 · 전 시술)</option>
+            <option value="지명 없음 (빠른 시간)">지명 없음 (빠른 시간)</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="fld" for="b_date">예약 날짜</label>
+      <input type="date" id="b_date">
+
+      <label class="fld">예약 가능 시간표 (회색 취소선은 이미 예약됨)</label>
+      <div class="slot-grid" id="slotGrid"></div>
+
+      <div class="grid-2">
+        <div>
+          <label class="fld" for="b_name">고객 이름</label>
+          <input type="text" id="b_name" placeholder="예: 김민지">
+        </div>
+        <div>
+          <label class="fld" for="b_phone">연락처</label>
+          <input type="text" id="b_phone" placeholder="010-1234-5678" inputmode="numeric">
+        </div>
+      </div>
+      <label class="fld" for="b_memo">요청 사항 (길이 · 모발 상태 · 원하는 스타일)</label>
+      <textarea id="b_memo" placeholder="예: 손상모, 뿌리염색 후 C컬 펌 상담 원해요"></textarea>
+
+      <button class="btn-primary" id="submitBookingBtn">예약 신청 확정하기</button>
+      <div class="toast" id="bookToast"></div>
+    </div>
+  </section>
+
+  <!-- 2. 가격·메뉴 -->
+  <section class="panel" id="panel-price">
+    <div class="card">
+      <div class="sec-head">
+        <h2>가격 · 시술 메뉴표</h2>
+        <button type="button" class="sec-edit-btn" data-toggle-sec="ed-price">✏️ 수정</button>
+      </div>
+      <p class="hint">원하는 시술의 <b>[예약]</b> 버튼을 누르면 바로 예약 탭에 자동 선택됩니다.</p>
+      <div class="chip-row" id="priceFilter">
+        <button class="chip active" data-cat="전체">전체</button>
+        <button class="chip" data-cat="커트">커트</button>
+        <button class="chip" data-cat="펌">펌</button>
+        <button class="chip" data-cat="염색">염색</button>
+        <button class="chip" data-cat="클리닉">클리닉</button>
+        <button class="chip" data-cat="드라이">드라이</button>
+      </div>
+      <div id="menuList"></div>
+      <div class="sec-editor" id="ed-price">
+        <div style="font-size:14px;font-weight:800;color:#fde68a;margin-bottom:8px;">✏️ 바로 고치면 자동 저장됩니다 (위 '✅ 완료'를 누르면 목록으로 돌아가요)</div>
+        <div id="adminSvcList"></div>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #3b465e;">
+          <div style="font-size:13.5px;font-weight:800;color:#a7f3d0;margin-bottom:6px;">+ 새 시술 메뉴 추가</div>
+          <div class="grid-2">
+            <select id="as_cat"><option value="커트">커트</option><option value="펌">펌</option><option value="염색">염색</option><option value="클리닉">클리닉</option><option value="드라이">드라이</option></select>
+            <input type="text" id="as_name" placeholder="시술명 (예: 여성 디자인 커트)">
+            <input type="text" id="as_price" inputmode="numeric" placeholder="가격(원) (예: 25000)">
+            <input type="text" id="as_min" inputmode="numeric" placeholder="소요시간(분) (예: 45)">
+          </div>
+          <input type="text" id="as_note" placeholder="설명 (예: 샴푸·스타일링 포함)" style="margin-top:6px;">
+          <button class="btn-primary" id="addSvcBtn" style="margin-top:8px;">+ 시술 메뉴 추가</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 헤어스타일 룩북 -->
+  <section class="panel" id="panel-style">
+    <div class="card">
+      <div class="sec-head">
+        <h2>추천 헤어스타일 룩북</h2>
+        <button type="button" class="sec-edit-btn" data-toggle-sec="ed-style">✏️ 수정</button>
+      </div>
+      <p class="hint">마음에 드는 스타일을 고르면 <b>시술과 메모가 예약 창에 자동 입력</b>됩니다.</p>
+      <div class="chip-row" id="styleFilter">
+        <button class="chip active" data-scat="전체">전체</button>
+        <button class="chip" data-scat="여성">여성</button>
+        <button class="chip" data-scat="남성">남성</button>
+        <button class="chip" data-scat="컬러">컬러</button>
+      </div>
+      <div class="style-grid" id="styleGrid"></div>
+      <div class="sec-editor" id="ed-style">
+        <div style="font-size:14px;font-weight:800;color:#fde68a;margin-bottom:6px;">헤어스타일 수정 / 추가 / 삭제</div>
+        <div id="adminStyleList"></div>
+        <div class="toast" id="galToast"></div>
+        <div class="grid-2" style="margin-top:8px;">
+          <select id="ast_cat"><option value="여성">여성</option><option value="남성">남성</option><option value="컬러">컬러</option></select>
+          <input type="text" id="ast_title" placeholder="스타일명 (예: 레이어드 C컬 펌)">
+        </div>
+        <input type="text" id="ast_desc" placeholder="스타일 설명" style="margin-top:6px;">
+        <select id="ast_svc" style="margin-top:6px;"></select>
+        <button class="btn-primary" id="addStyleBtn" style="margin-top:8px;">+ 스타일 추가</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 약도·매장 -->
+  <section class="panel" id="panel-map">
+    <div class="card">
+      <div class="sec-head">
+        <h2>오시는 길 · 약도 · 매장 정보</h2>
+        <button type="button" class="sec-edit-btn" data-toggle-sec="ed-map">✏️ 수정</button>
+      </div>
+      <div class="map-box">
+        <div style="font-size:17px;font-weight:900;color:var(--gold);margin-bottom:4px;" id="mNameView">윤샘 헤어살롱 (샘플)</div>
+        <div style="font-size:14px;color:#cbd5e1;" id="mAddrView">서울시 영등포구 신길로 000, 1층 (실제 주소로 수정)</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px;" id="mHintView">역 3번 출구 도보 5분 · 건물 앞 주차 가능</div>
+        <div class="grid-2" style="margin-top:10px;">
+          <a class="btn-sub" id="kakaoMapLink" href="https://map.kakao.com/" target="_blank" rel="noopener">카카오맵 길찾기</a>
+          <a class="btn-sub" id="naverMapLink" href="https://map.naver.com/" target="_blank" rel="noopener">네이버지도 길찾기</a>
+        </div>
+        <div style="margin-top:8px;">
+          <a class="btn-sub" id="telLink" href="tel:01000000000" style="width:100%;background:#064e3b;border-color:#34d399;color:#d1fae5;">📞 매장에 전화 걸기</a>
+        </div>
+      </div>
+      <div class="note-box" id="mPolicyView">• 영업시간: 화~일 10:00 ~ 20:00 (매주 월요일 정기휴무)
+• 노쇼 방지 안내: 예약 변경·취소는 방문 3시간 전까지 연락 부탁드려요!</div>
+      <div class="sec-editor" id="ed-map">
+        <div style="font-size:14px;font-weight:800;color:#fde68a;margin-bottom:6px;">매장 정보 수정</div>
+        <label class="fld" for="s_name">미용실 이름</label>
+        <input type="text" id="s_name" data-sk="hs_name" placeholder="예: 윤샘 헤어살롱">
+        <label class="fld" for="s_addr">도로명 주소</label>
+        <input type="text" id="s_addr" data-sk="hs_addr" placeholder="예: 서울 영등포구 ...">
+        <label class="fld" for="s_hint">찾아오는 길 · 주차</label>
+        <input type="text" id="s_hint" data-sk="hs_hint" placeholder="예: 신길역 3번 출구 도보 5분, 매장 앞 주차 2대">
+        <label class="fld" for="s_tel">매장 전화번호</label>
+        <input type="text" id="s_tel" data-sk="hs_tel" placeholder="02-000-0000 또는 010-0000-0000">
+        <label class="fld" for="s_hours">영업시간 · 휴무 · 예약 안내</label>
+        <textarea id="s_hours" data-sk="hs_hours"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 예약표·원장님 관리 -->
+  <section class="panel" id="panel-admin">
+    <div class="card">
+      <h2>예약표 · 원장님 관리</h2>
+      <p class="hint">상태 배지를 누르면 <b>대기 → 확정 → 완료 → 취소(노쇼)</b> 순으로 바뀝니다. 취소 시 해당 시간표가 다시 열려요!</p>
+      <div class="kpi-row">
+        <div class="kpi"><div class="k-num" id="kpiCnt">0</div><div class="k-lbl">전체 예약</div></div>
+        <div class="kpi"><div class="k-num" id="kpiDone">0</div><div class="k-lbl">확정·완료</div></div>
+        <div class="kpi"><div class="k-num" id="kpiRev">0원</div><div class="k-lbl">예상 매출</div></div>
+      </div>
+      <label class="fld" for="adminDateFilter">날짜 필터 (비우면 전체)</label>
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <input type="date" id="adminDateFilter">
+        <button class="btn-sub" id="adminClearDateBtn" style="white-space:nowrap;">전체 보기</button>
+      </div>
+      <div id="bookingList"></div>
+    </div>
+  </section>
+  <!-- 4-way hairstyle gallery modal -->
+  <div class="gal-modal" id="galModal">
+    <div class="gal-box">
+      <div class="gal-head">
+        <div>
+          <div class="gal-title" id="galTitle">스타일명</div>
+          <div style="font-size:12px;color:var(--muted);" id="galSub">앞모습 · 옆모습 · 뒷모습 · 측면</div>
+        </div>
+        <button type="button" class="gal-close" id="galCloseBtn">✕</button>
+      </div>
+      <div class="gal-img-wrap" id="galTouchArea">
+        <img id="galImg" src="" alt="헤어스타일 사진">
+        <button type="button" class="gal-nav-btn prev" id="galPrevBtn">‹</button>
+        <button type="button" class="gal-nav-btn next" id="galNextBtn">›</button>
+      </div>
+      <div class="gal-tabs" id="galTabs">
+        <button type="button" class="gal-tab active" data-ang="0">앞모습</button>
+        <button type="button" class="gal-tab" data-ang="1">옆모습</button>
+        <button type="button" class="gal-tab" data-ang="2">뒷모습</button>
+        <button type="button" class="gal-tab" data-ang="3">측면</button>
+      </div>
+      <div style="font-size:12.5px;color:#e2e8f0;text-align:center;" id="galDesc"></div>
+      <button type="button" class="btn-primary" id="galBookBtn" style="min-height:44px;margin-top:0;">이 스타일로 예약하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const DEFAULT_SERVICES = [
+    { id: 'cut_w', cat: '커트', name: '여성 디자인 커트', min: 45, price: 25000, note: '샴푸·스타일링 포함' },
+    { id: 'cut_m', cat: '커트', name: '남성 디자인 커트', min: 35, price: 20000, note: '샴푸·다운스타일링 포함' },
+    { id: 'cut_b', cat: '커트', name: '앞머리 · 잔머리 커트', min: 15, price: 5000, note: '가볍게 정리' },
+    { id: 'perm_c', cat: '펌', name: '여성 C컬 · S컬 셋팅펌', min: 150, price: 120000, note: '영양 전처리 포함 (기장 추가 별도)' },
+    { id: 'perm_m', cat: '펌', name: '남성 볼륨 · 가르마펌', min: 100, price: 75000, note: '다운펌 추가 시 +20,000원' },
+    { id: 'perm_mag', cat: '펌', name: '매직 · 볼륨매직', min: 160, price: 130000, note: '윤기 클리닉 연계 추천' },
+    { id: 'col_root', cat: '염색', name: '뿌리 염색', min: 70, price: 50000, note: '방치 30분 포함' },
+    { id: 'col_full', cat: '염색', name: '전체 염색 (새치·톤업)', min: 100, price: 85000, note: '두피 보호제 포함' },
+    { id: 'clinic', cat: '클리닉', name: '집중 단백질 · 두피 클리닉', min: 60, price: 65000, note: '손상모·두피 진정 케어' },
+    { id: 'dry', cat: '드라이', name: '샴푸 · 볼륨 드라이', min: 35, price: 20000, note: '모임·행사 전 깔끔하게' }
+  ];
+  const DEFAULT_STYLES = [
+    { id: 'st1', scat: '여성', title: '레이어드 C컬 펌', svc: 'perm_c', desc: '얼굴형을 부드럽게 감싸고 손질이 쉬워 가장 인기 많은 스타일', bg: 'linear-gradient(135deg,#fde68a,#f59e0b)', img: 'style_st1.jpg', imgs: ['style_st1.jpg','style_st1_side.jpg','style_st1_back.jpg','style_st1_qtr.jpg'] },
+    { id: 'st2', scat: '여성', title: '태슬·단발 볼륨컷', svc: 'cut_w', desc: '깔끔하고 어려 보이는 목선 라인, 아침 드라이 5분 완성', bg: 'linear-gradient(135deg,#fbcfe8,#f472b6)', img: 'style_st2.jpg', imgs: ['style_st2.jpg','style_st2_side.jpg','style_st2_back.jpg','style_st2_qtr.jpg'] },
+    { id: 'st3', scat: '남성', title: '소프트 가르마펌', svc: 'perm_m', desc: '부드러운 인상과 자연스러운 볼륨, 직장인·데일리 추천', bg: 'linear-gradient(135deg,#bae6fd,#38bdf8)', img: 'style_st3.jpg', imgs: ['style_st3.jpg','style_st3_side.jpg','style_st3_back.jpg','style_st3_qtr.jpg'] },
+    { id: 'st4', scat: '남성', title: '댄디컷 + 옆머리 다운', svc: 'cut_m', desc: '뜨는 옆머리를 눌러 주고 깔끔한 실루엣 유지', bg: 'linear-gradient(135deg,#cbd5e1,#94a3b8)', img: 'style_st4.jpg', imgs: ['style_st4.jpg','style_st4_side.jpg','style_st4_back.jpg','style_st4_qtr.jpg'] },
+    { id: 'st5', scat: '컬러', title: '애쉬 브라운 톤다운', svc: 'col_full', desc: '붉은 기를 잡아 피부가 환해 보이는 고급 컬러', bg: 'linear-gradient(135deg,#ddd6fe,#a78bfa)', img: 'style_st5.jpg', imgs: ['style_st5.jpg','style_st5_side.jpg','style_st5_back.jpg','style_st5_qtr.jpg'] },
+    { id: 'st6', scat: '컬러', title: '자연 새치 커버 염색', svc: 'col_root', desc: '두피 자극을 줄이고 깔끔하게 뿌리 경계 정리', bg: 'linear-gradient(135deg,#bbf7d0,#34d399)', img: 'style_st6.jpg', imgs: ['style_st6.jpg','style_st6_side.jpg','style_st6_back.jpg','style_st6_qtr.jpg'] },
+    { id: 'st7', scat: '여성', title: '매직 · 볼륨매직', svc: 'perm_mag', desc: '곱슬기를 매끈하게 펴 주고 뿌리 볼륨은 자연스럽게 살리는 윤기 스타일', bg: 'linear-gradient(135deg,#fde68a,#eab308)', img: 'style_st7.jpg', imgs: ['style_st7.jpg','style_st7_side.jpg','style_st7_back.jpg','style_st7_qtr.jpg'] },
+    { id: 'st8', scat: '여성', title: '히피 · 젤리펌', svc: 'perm_c', desc: '뿌리부터 탄력 있는 웨이브로 볼륨감과 발랄한 분위기 완성', bg: 'linear-gradient(135deg,#fecdd3,#fb7185)', img: 'style_st8.jpg', imgs: ['style_st8.jpg','style_st8_side.jpg','style_st8_back.jpg','style_st8_qtr.jpg'] },
+    { id: 'st9', scat: '여성', title: '허쉬컷 · 샤기 레이어', svc: 'cut_w', desc: '가볍게 날리는 끝선과 얼굴형 보정 레이어로 세련된 인상', bg: 'linear-gradient(135deg,#e2e8f0,#94a3b8)', img: 'style_st9.jpg', imgs: ['style_st9.jpg','style_st9_side.jpg','style_st9_back.jpg','style_st9_qtr.jpg'] },
+    { id: 'st10', scat: '남성', title: '남성 애즈펌', svc: 'perm_m', desc: '이마를 자연스럽게 열어 답답함 없이 깔끔하고 부드러운 인상', bg: 'linear-gradient(135deg,#bfdbfe,#60a5fa)', img: 'style_st10.jpg', imgs: ['style_st10.jpg','style_st10_side.jpg','style_st10_back.jpg','style_st10_qtr.jpg'] }
+  ];
+  const DEFAULT_SLOTS = ['10:00','10:30','11:00','11:30','12:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00','17:30','18:00','18:30','19:00'];
+  const DEFAULT_DESIGNERS = ['원장님 (대표)', '지명 없음 (빠른 시간)'];
+
+  function loadJson(k, fallback) {
+    try { const raw = localStorage.getItem(k); if (raw) return JSON.parse(raw); } catch(e) {}
+    return JSON.parse(JSON.stringify(fallback));
+  }
+  function saveJson(k, val) {
+    try { localStorage.setItem(k, JSON.stringify(val)); } catch(e) {}
+  }
+
+  let SERVICES = loadJson('hs_services_v1', DEFAULT_SERVICES);
+  let STYLES = loadJson('hs_styles_v1', DEFAULT_STYLES);
+  // Auto-append newly added default styles (like 매직·볼륨매직) if not yet present in saved data
+  DEFAULT_STYLES.forEach(def => {
+    if (!STYLES.some(x => x.id === def.id)) STYLES.push(JSON.parse(JSON.stringify(def)));
+  });
+  let TIME_SLOTS = loadJson('hs_slots_v1', DEFAULT_SLOTS);
+  let DESIGNERS = loadJson('hs_designers_v1', DEFAULT_DESIGNERS);
+
+  const DEFAULT_SHOP = {
+    hs_name: '윤샘 헤어살롱 (샘플)',
+    hs_addr: '서울시 영등포구 신길로 000, 1층 (실제 주소로 수정)',
+    hs_hint: '역 3번 출구 도보 5분 · 건물 앞 주차 가능',
+    hs_tel: '010-0000-0000',
+    hs_hours: '• 영업시간: 화~일 10:00 ~ 20:00 (매주 월요일 정기휴무)\n• 노쇼 방지 안내: 예약 변경·취소는 방문 3시간 전까지 연락 부탁드려요!'
+  };
+
+  function kstToday() {
+    const d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.toISOString().slice(0, 10);
+  }
+  const today = kstToday();
+
+  function loadBookings() {
+    try {
+      const raw = localStorage.getItem('hs_bookings_v1');
+      if (raw) return JSON.parse(raw);
+    } catch(e) {}
+    return [
+      { id: 'bk1', date: today, time: '11:00', svcId: 'cut_w', svcName: '여성 디자인 커트', price: 25000, designer: '원장님 (대표)', name: '김지영(샘플)', phone: '010-1234-5678', memo: '끝부분 층 살짝 정리', status: '확정' },
+      { id: 'bk2', date: today, time: '14:00', svcId: 'perm_c', svcName: '여성 C컬 · S컬 셋팅펌', price: 120000, designer: '원장님 (대표)', name: '박서연(샘플)', phone: '010-2345-6789', memo: '이전 염색 2개월 전, 영양 함께 진행', status: '대기' }
+    ];
+  }
+  function saveBookings(list) {
+    try { localStorage.setItem('hs_bookings_v1', JSON.stringify(list)); } catch(e) {}
+  }
+
+  let bookings = loadBookings();
+  let selectedTime = '';
+
+  // Per-section inline edit toggle buttons (swap view <-> editor directly in place!)
+  const HIDE_WHEN_OPEN = {
+    'ed-price': ['menuList', 'priceFilter'],
+    'ed-style': ['styleGrid', 'styleFilter']
+  };
+  document.querySelectorAll('[data-toggle-sec]').forEach(btn => {
+    const targetId = btn.dataset.toggleSec;
+    const origLabel = btn.textContent;
+    btn.addEventListener('click', () => {
+      const box = document.getElementById(targetId);
+      if (!box) return;
+      const open = !box.classList.contains('open');
+      box.classList.toggle('open', open);
+      btn.classList.toggle('on', open);
+      btn.textContent = open ? '✅ 완료' : origLabel;
+      const toHide = HIDE_WHEN_OPEN[targetId] || [];
+      toHide.forEach(hid => {
+        const el = document.getElementById(hid);
+        if (el) el.style.display = open ? 'none' : '';
+      });
+      if (open) {
+        renderAdminEditors();
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else {
+        renderMenu(currentPriceCat);
+        renderStyles(currentStyleCat);
+      }
+    });
+  });
+
+  // Tabs
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  function openTab(t) {
+    tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + t));
+    if (t === 'book') renderSlots();
+    if (t === 'admin') renderAdmin();
+  }
+  tabBtns.forEach(b => b.addEventListener('click', () => openTab(b.dataset.tab)));
+
+  // Populate service & designer selects dynamically
+  const bService = document.getElementById('b_service');
+  const bDesigner = document.getElementById('b_designer');
+  function syncSelects() {
+    const prevSvc = bService.value;
+    bService.innerHTML = '';
+    SERVICES.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s.id;
+      opt.textContent = `${s.name} · ${Number(s.price).toLocaleString()}원 (${s.min}분)`;
+      bService.appendChild(opt);
+    });
+    if (prevSvc && SERVICES.some(s => s.id === prevSvc)) bService.value = prevSvc;
+
+    const prevDes = bDesigner.value;
+    bDesigner.innerHTML = '';
+    DESIGNERS.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d; opt.textContent = d;
+      bDesigner.appendChild(opt);
+    });
+    if (prevDes && DESIGNERS.includes(prevDes)) bDesigner.value = prevDes;
+
+    const astSvc = document.getElementById('ast_svc');
+    if (astSvc) {
+      astSvc.innerHTML = SERVICES.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+    }
+  }
+  syncSelects();
+
+  // Phone auto-hyphen
+  const bPhone = document.getElementById('b_phone');
+  bPhone.addEventListener('input', () => {
+    const d = bPhone.value.replace(/\D/g, '').slice(0, 11);
+    if (d.length <= 3) bPhone.value = d;
+    else if (d.length <= 7) bPhone.value = `${d.slice(0,3)}-${d.slice(3)}`;
+    else bPhone.value = `${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}`;
+  });
+
+  // Date init
+  const bDate = document.getElementById('b_date');
+  bDate.value = today;
+  bDate.addEventListener('change', () => { selectedTime = ''; renderSlots(); });
+
+  function renderSlots() {
+    const dateVal = bDate.value || today;
+    const bookedTimes = new Set(
+      bookings.filter(b => b.date === dateVal && b.status !== '취소').map(b => b.time)
+    );
+    const grid = document.getElementById('slotGrid');
+    grid.innerHTML = '';
+    TIME_SLOTS.forEach(t => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isBooked = bookedTimes.has(t);
+      btn.className = 'slot-btn' + (isBooked ? ' booked' : '') + (selectedTime === t && !isBooked ? ' selected' : '');
+      btn.textContent = isBooked ? `${t} 마감` : t;
+      btn.disabled = isBooked;
+      btn.addEventListener('click', () => {
+        selectedTime = t;
+        renderSlots();
+      });
+      grid.appendChild(btn);
+    });
+  }
+  renderSlots();
+
+  // Submit booking
+  document.getElementById('submitBookingBtn').addEventListener('click', () => {
+    const svc = SERVICES.find(s => s.id === bService.value) || SERVICES[0];
+    const dateVal = bDate.value || today;
+    const name = document.getElementById('b_name').value.trim();
+    const phone = bPhone.value.trim();
+    const memo = document.getElementById('b_memo').value.trim();
+    const designer = document.getElementById('b_designer').value;
+    const toast = document.getElementById('bookToast');
+
+    if (!selectedTime) { toast.textContent = '먼저 예약 가능한 시간표 버튼을 눌러 주세요!'; toast.classList.add('show'); return; }
+    if (!name) { toast.textContent = '고객 이름을 입력해 주세요!'; toast.classList.add('show'); return; }
+
+    const rec = {
+      id: 'bk' + Date.now(),
+      date: dateVal, time: selectedTime,
+      svcId: svc.id, svcName: svc.name, price: svc.price,
+      designer, name, phone: phone || '미입력', memo, status: '대기'
+    };
+    bookings.unshift(rec);
+    saveBookings(bookings);
+    selectedTime = '';
+    document.getElementById('b_name').value = '';
+    bPhone.value = '';
+    document.getElementById('b_memo').value = '';
+    renderSlots();
+    toast.textContent = `✅ 예약 신청이 접수됐어요!\n• ${dateVal} ${rec.time} / ${svc.name} (${svc.price.toLocaleString()}원)\n• ${name}님 (${rec.phone}) · ${designer}\n※ '예약표·관리' 탭에서 확정·완료 처리할 수 있습니다.`;
+    toast.classList.add('show');
+  });
+
+  // Price menu
+  let currentPriceCat = '전체';
+  function renderMenu(cat) {
+    if (cat) currentPriceCat = cat;
+    const list = document.getElementById('menuList');
+    const items = currentPriceCat === '전체' ? SERVICES : SERVICES.filter(s => s.cat === currentPriceCat);
+    list.innerHTML = items.map(s => `
+      <div class="menu-item">
+        <div>
+          <div class="m-name">${s.name}</div>
+          <div class="m-meta">${s.cat} · 약 ${s.min}분 · ${s.note}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="m-price">${s.price.toLocaleString()}원</div>
+          <button class="btn-sub" style="min-height:32px;padding:3px 10px;margin-top:4px;font-size:12.5px;" data-pick="${s.id}">예약</button>
+        </div>
+      </div>
+    `).join('');
+    list.querySelectorAll('[data-pick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        bService.value = btn.dataset.pick;
+        openTab('book');
+      });
+    });
+  }
+  document.querySelectorAll('#priceFilter .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      document.querySelectorAll('#priceFilter .chip').forEach(x => x.classList.toggle('active', x === c));
+      renderMenu(c.dataset.cat);
+    });
+  });
+  renderMenu();
+
+  // Styles lookbook
+  let currentStyleCat = '전체';
+  function renderStyles(scat) {
+    if (scat) currentStyleCat = scat;
+    const grid = document.getElementById('styleGrid');
+    const items = currentStyleCat === '전체' ? STYLES : STYLES.filter(s => s.scat === currentStyleCat);
+    grid.innerHTML = items.map(st => {
+      const svc = SERVICES.find(x => x.id === st.svc);
+      const def = DEFAULT_STYLES.find(x => x.id === st.id);
+      const imgPath = st.img || (def && def.img) || '';
+      const topStyle = imgPath ? `background-image:url('${imgPath}');` : `background:${st.bg};`;
+      return `
+        <div class="style-card">
+          <div class="style-top" style="${topStyle}cursor:pointer;" data-open-gal="${st.id || st.title}">
+            <div class="style-badge">4방향 보기</div>
+            <span>${st.title}</span>
+          </div>
+          <div style="font-size:11.5px;color:#e2e8f0;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${st.desc}</div>
+          <div style="font-size:11px;color:var(--muted);">${st.scat} · ${svc ? svc.price.toLocaleString() + '원' : ''}</div>
+          <button class="btn-sub" data-stpick="${st.svc}" data-stname="${st.title}" style="min-height:34px;padding:4px 6px;font-size:12px;background:var(--gold);color:#1c1917;border:none;margin-top:auto;">예약하기</button>
+        </div>
+      `;
+    }).join('');
+    grid.querySelectorAll('[data-open-gal]').forEach(el => {
+      el.addEventListener('click', () => openStyleGallery(el.dataset.openGal));
+    });
+    grid.querySelectorAll('[data-stpick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        bService.value = btn.dataset.stpick;
+        document.getElementById('b_memo').value = `추천 스타일: ${btn.dataset.stname}`;
+        openTab('book');
+      });
+    });
+  }
+  document.querySelectorAll('#styleFilter .chip').forEach(c => {
+    c.addEventListener('click', () => {
+      document.querySelectorAll('#styleFilter .chip').forEach(x => x.classList.toggle('active', x === c));
+      renderStyles(c.dataset.scat);
+    });
+  });
+
+  // 4-way hairstyle gallery modal
+  const ANGLE_LABELS = ['앞모습', '옆모습', '뒷모습', '측면'];
+  const galModal = document.getElementById('galModal');
+  const galImg = document.getElementById('galImg');
+  let galCurStyle = null;
+  let galCurImgs = [];
+  let galIdx = 0;
+
+  function renderGalSlide() {
+    if (!galCurImgs.length) return;
+    galIdx = (galIdx + galCurImgs.length) % galCurImgs.length;
+    galImg.src = galCurImgs[galIdx];
+    document.getElementById('galSub').textContent = `${ANGLE_LABELS[galIdx] || '보기'} (${galIdx + 1}/${galCurImgs.length})`;
+    document.querySelectorAll('#galTabs .gal-tab').forEach(t => {
+      t.classList.toggle('active', Number(t.dataset.ang) === galIdx);
+    });
+  }
+  function openStyleGallery(sid) {
+    const st = STYLES.find(x => (x.id || x.title) === sid);
+    if (!st) return;
+    const def = DEFAULT_STYLES.find(x => x.id === st.id);
+    const list = (st.imgs && st.imgs.length) ? st.imgs : (def && def.imgs ? def.imgs : (st.img ? [st.img] : []));
+    if (!list.length) return;
+    galCurStyle = st;
+    galCurImgs = list;
+    galIdx = 0;
+    document.getElementById('galTitle').textContent = st.title;
+    const svc = SERVICES.find(x => x.id === st.svc);
+    document.getElementById('galDesc').textContent = `${st.desc}${svc ? ' · ' + svc.price.toLocaleString() + '원 / ' + svc.min + '분' : ''}`;
+    renderGalSlide();
+    galModal.classList.add('open');
+  }
+  document.getElementById('galCloseBtn').addEventListener('click', () => galModal.classList.remove('open'));
+  galModal.addEventListener('click', e => { if (e.target === galModal) galModal.classList.remove('open'); });
+  document.getElementById('galPrevBtn').addEventListener('click', () => { galIdx--; renderGalSlide(); });
+  document.getElementById('galNextBtn').addEventListener('click', () => { galIdx++; renderGalSlide(); });
+  document.querySelectorAll('#galTabs .gal-tab').forEach(t => {
+    t.addEventListener('click', () => { galIdx = Number(t.dataset.ang); renderGalSlide(); });
+  });
+  document.getElementById('galBookBtn').addEventListener('click', () => {
+    if (galCurStyle) {
+      bService.value = galCurStyle.svc;
+      document.getElementById('b_memo').value = `추천 스타일: ${galCurStyle.title}`;
+    }
+    galModal.classList.remove('open');
+    openTab('book');
+  });
+  let touchStartX = 0;
+  document.getElementById('galTouchArea').addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  document.getElementById('galTouchArea').addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 40) { galIdx += dx < 0 ? 1 : -1; renderGalSlide(); }
+  }, { passive: true });
+
+  renderStyles();
+
+  // Shop info load/save
+  function applyShopView() {
+    const name = localStorage.getItem('hs_name') ?? DEFAULT_SHOP.hs_name;
+    const addr = localStorage.getItem('hs_addr') ?? DEFAULT_SHOP.hs_addr;
+    const hint = localStorage.getItem('hs_hint') ?? DEFAULT_SHOP.hs_hint;
+    const tel = localStorage.getItem('hs_tel') ?? DEFAULT_SHOP.hs_tel;
+    const hours = localStorage.getItem('hs_hours') ?? DEFAULT_SHOP.hs_hours;
+
+    document.getElementById('shopTitle').textContent = name;
+    document.getElementById('mNameView').textContent = name;
+    document.getElementById('mAddrView').textContent = addr;
+    document.getElementById('mHintView').textContent = hint;
+    document.getElementById('mPolicyView').textContent = hours;
+    document.getElementById('telLink').href = 'tel:' + tel.replace(/[^\d+]/g, '');
+    document.getElementById('telLink').textContent = `📞 매장에 전화 걸기 (${tel})`;
+    const q = encodeURIComponent(addr.replace(/\(.*?\)/g, '').trim() || name);
+    document.getElementById('kakaoMapLink').href = `https://map.kakao.com/link/search/${q}`;
+    document.getElementById('naverMapLink').href = `https://map.naver.com/p/search/${q}`;
+  }
+  document.querySelectorAll('[data-sk]').forEach(el => {
+    const k = el.dataset.sk;
+    el.value = localStorage.getItem(k) ?? DEFAULT_SHOP[k];
+    el.addEventListener('input', () => {
+      try { localStorage.setItem(k, el.value); } catch(e) {}
+      applyShopView();
+    });
+  });
+  applyShopView();
+
+  // Admin booking manager
+  const STATUS_NEXT = { '대기': '확정', '확정': '완료', '완료': '취소', '취소': '대기' };
+  const adminFilter = document.getElementById('adminDateFilter');
+  adminFilter.addEventListener('change', renderAdmin);
+  document.getElementById('adminClearDateBtn').addEventListener('click', () => {
+    adminFilter.value = ''; renderAdmin();
+  });
+
+  function renderAdmin() {
+    const fDate = adminFilter.value;
+    const rows = fDate ? bookings.filter(b => b.date === fDate) : bookings;
+    const activeRows = rows.filter(b => b.status === '확정' || b.status === '완료');
+    const rev = activeRows.reduce((a, b) => a + (b.price || 0), 0);
+
+    document.getElementById('kpiCnt').textContent = rows.length + '건';
+    document.getElementById('kpiDone').textContent = activeRows.length + '건';
+    document.getElementById('kpiRev').textContent = rev.toLocaleString() + '원';
+
+    const wrap = document.getElementById('bookingList');
+    if (!rows.length) {
+      wrap.innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px;">등록된 예약이 없습니다.</div>';
+      return;
+    }
+    wrap.innerHTML = rows.map(b => `
+      <div class="bk-row">
+        <div class="bk-head">
+          <span>${b.date} ${b.time} · ${b.name}</span>
+          <div style="display:flex;gap:5px;">
+            <button class="st-btn st-${b.status}" data-toggle="${b.id}">${b.status}</button>
+            <button class="st-btn" style="background:#dc2626;color:#fff;" data-delbk="${b.id}">삭제</button>
+          </div>
+        </div>
+        <div style="font-size:13.5px;color:#cbd5e1;margin-top:4px;">${b.svcName} (${(b.price||0).toLocaleString()}원) · ${b.designer}</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px;">📞 ${b.phone}</div>
+        <input type="text" data-bkmemo="${b.id}" value="${(b.memo||'').replace(/"/g,'&quot;')}" placeholder="시술 메모 / 염색 약 번호 등 기록" style="min-height:36px;font-size:13px;margin-top:6px;">
+      </div>
+    `).join('');
+    wrap.querySelectorAll('[data-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const rec = bookings.find(x => x.id === btn.dataset.toggle);
+        if (!rec) return;
+        rec.status = STATUS_NEXT[rec.status] || '확정';
+        saveBookings(bookings);
+        renderAdmin();
+      });
+    });
+    wrap.querySelectorAll('[data-delbk]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        bookings = bookings.filter(x => x.id !== btn.dataset.delbk);
+        saveBookings(bookings);
+        renderAdmin(); renderSlots();
+      });
+    });
+    wrap.querySelectorAll('[data-bkmemo]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const rec = bookings.find(x => x.id === inp.dataset.bkmemo);
+        if (!rec) return;
+        rec.memo = inp.value;
+        saveBookings(bookings);
+      });
+    });
+    renderAdminEditors();
+  }
+
+  function renderAdminEditors() {
+    // Services editor (FULL in-place editing: category, name, price, min, note)
+    const svcWrap = document.getElementById('adminSvcList');
+    svcWrap.innerHTML = SERVICES.map(s => `
+      <div class="bk-row" style="padding:10px;border-color:#475569;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+          <select data-svcedit="${s.id}:cat" style="min-height:36px;font-size:13px;width:92px;padding:4px 6px;">
+            ${['커트','펌','염색','클리닉','드라이'].map(c => `<option value="${c}" ${s.cat===c?'selected':''}>${c}</option>`).join('')}
+          </select>
+          <input type="text" data-svcedit="${s.id}:name" value="${(s.name||'').replace(/"/g,'&quot;')}" style="min-height:36px;font-size:14px;font-weight:700;" placeholder="시술명">
+          <button class="st-btn" style="background:#dc2626;color:#fff;white-space:nowrap;min-height:34px;" data-delsvc="${s.id}">삭제</button>
+        </div>
+        <div class="grid-2">
+          <label style="display:block;font-size:11.5px;color:#fde68a;font-weight:700;">가격 (원)
+            <input type="text" data-svcedit="${s.id}:price" value="${s.price}" inputmode="numeric" style="min-height:36px;font-size:14px;font-weight:800;color:#fde68a;margin-top:2px;border-color:var(--gold);" placeholder="예: 25000">
+          </label>
+          <label style="display:block;font-size:11.5px;color:var(--muted);font-weight:700;">소요시간 (분)
+            <input type="text" data-svcedit="${s.id}:min" value="${s.min}" inputmode="numeric" style="min-height:36px;font-size:14px;margin-top:2px;" placeholder="예: 45">
+          </label>
+        </div>
+        <input type="text" data-svcedit="${s.id}:note" value="${(s.note||'').replace(/"/g,'&quot;')}" style="min-height:34px;font-size:13px;margin-top:6px;" placeholder="설명 (예: 기장 추가 별도)">
+      </div>
+    `).join('');
+    svcWrap.querySelectorAll('[data-delsvc]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SERVICES = SERVICES.filter(x => x.id !== btn.dataset.delsvc);
+        saveJson('hs_services_v1', SERVICES);
+        syncSelects(); renderMenu(); renderStyles(); renderAdminEditors();
+      });
+    });
+    svcWrap.querySelectorAll('[data-svcedit]').forEach(inp => {
+      const handler = () => {
+        const [id, field] = inp.dataset.svcedit.split(':');
+        const rec = SERVICES.find(x => x.id === id);
+        if (!rec) return;
+        if (field === 'price' || field === 'min') rec[field] = Number(inp.value.replace(/\D/g,'')) || 0;
+        else rec[field] = inp.value;
+        saveJson('hs_services_v1', SERVICES);
+        syncSelects(); renderMenu(); renderStyles();
+      };
+      inp.addEventListener('change', handler);
+      if (inp.tagName === 'INPUT') inp.addEventListener('input', handler);
+    });
+
+    // Designers & Slots
+    document.getElementById('ad_designers').value = DESIGNERS.join(', ');
+    document.getElementById('ad_slots').value = TIME_SLOTS.join(', ');
+
+    // Styles editor (FULL in-place editing: category, title, desc, linked service, + 4-angle photo replace)
+    const stWrap = document.getElementById('adminStyleList');
+    const angNames = ['앞모습', '옆모습', '뒷모습', '측면'];
+    stWrap.innerHTML = STYLES.map(st => {
+      const sid = st.id || st.title;
+      const def = DEFAULT_STYLES.find(x => x.id === st.id);
+      const curImgs = (st.imgs && st.imgs.length === 4) ? st.imgs : (def && def.imgs ? def.imgs.slice() : [st.img || '', '', '', '']);
+      const thumbsHtml = [0,1,2,3].map(i => {
+        const src = curImgs[i] || '';
+        const bg = src ? `background-image:url('${src}');` : 'background:#0f172a;';
+        return `
+          <label style="display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;">
+            <div style="width:100%;aspect-ratio:3/4;border-radius:7px;border:1.5px solid #475569;${bg}background-size:cover;background-position:center 15%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#cbd5e1;font-weight:700;overflow:hidden;">
+              ${src ? '' : '＋ 사진'}
+            </div>
+            <span style="font-size:10.5px;color:#fde68a;font-weight:800;">${angNames[i]} 교체</span>
+            <input type="file" accept="image/*" data-stimg="${sid}:${i}" style="display:none;">
+          </label>`;
+      }).join('');
+      return `
+      <div class="bk-row" style="padding:10px;border-color:#475569;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+          <select data-stedit="${sid}:scat" style="min-height:36px;font-size:13px;width:82px;padding:4px 6px;">
+            ${['여성','남성','컬러'].map(c => `<option value="${c}" ${st.scat===c?'selected':''}>${c}</option>`).join('')}
+          </select>
+          <input type="text" data-stedit="${sid}:title" value="${(st.title||'').replace(/"/g,'&quot;')}" style="min-height:36px;font-size:14px;font-weight:700;" placeholder="스타일명">
+          <button class="st-btn" style="background:#dc2626;color:#fff;white-space:nowrap;min-height:34px;" data-delst="${sid}">삭제</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px;">
+          ${thumbsHtml}
+        </div>
+        <input type="text" data-stedit="${sid}:desc" value="${(st.desc||'').replace(/"/g,'&quot;')}" style="min-height:34px;font-size:13px;margin-bottom:6px;" placeholder="스타일 설명">
+        <select data-stedit="${sid}:svc" style="min-height:34px;font-size:13px;">
+          ${SERVICES.map(s => `<option value="${s.id}" ${st.svc===s.id?'selected':''}>연결 시술: ${s.name} (${Number(s.price).toLocaleString()}원)</option>`).join('')}
+        </select>
+      </div>`;
+    }).join('');
+    stWrap.querySelectorAll('[data-stimg]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const file = inp.files && inp.files[0];
+        if (!file) return;
+        const [sid, idxStr] = inp.dataset.stimg.split(':');
+        const idx = Number(idxStr);
+        const rec = STYLES.find(x => (x.id || x.title) === sid);
+        if (!rec) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 540, maxH = 720;
+            let w = img.width, h = img.height;
+            const ratio = Math.min(maxW / w, maxH / h, 1);
+            w = Math.round(w * ratio); h = Math.round(h * ratio);
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            const def = DEFAULT_STYLES.find(x => x.id === rec.id);
+            if (!rec.imgs || rec.imgs.length !== 4) {
+              rec.imgs = (def && def.imgs) ? def.imgs.slice() : [rec.img || '', '', '', ''];
+            }
+            rec.imgs[idx] = dataUrl;
+            if (idx === 0) rec.img = dataUrl;
+            try {
+              localStorage.setItem('hs_styles_v1', JSON.stringify(STYLES));
+            } catch (e) {
+              const msgEl = document.getElementById('galToast');
+              if (msgEl) { msgEl.textContent = '저장 공간이 부족해요. 다른 오래된 사진을 줄여 주세요.'; msgEl.classList.add('show'); }
+            }
+            renderStyles(currentStyleCat);
+            renderAdminEditors();
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+    stWrap.querySelectorAll('[data-delst]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        STYLES = STYLES.filter(x => (x.id || x.title) !== btn.dataset.delst);
+        saveJson('hs_styles_v1', STYLES);
+        renderStyles(); renderAdminEditors();
+      });
+    });
+    stWrap.querySelectorAll('[data-stedit]').forEach(inp => {
+      const handler = () => {
+        const [sid, field] = inp.dataset.stedit.split(':');
+        const rec = STYLES.find(x => (x.id || x.title) === sid);
+        if (!rec) return;
+        rec[field] = inp.value;
+        saveJson('hs_styles_v1', STYLES);
+        renderStyles();
+      };
+      inp.addEventListener('change', handler);
+      if (inp.tagName === 'INPUT') inp.addEventListener('input', handler);
+    });
+  }
+
+  document.getElementById('addSvcBtn').addEventListener('click', () => {
+    const name = document.getElementById('as_name').value.trim();
+    if (!name) return;
+    SERVICES.push({
+      id: 'sv_' + Date.now(),
+      cat: document.getElementById('as_cat').value,
+      name,
+      price: Number(document.getElementById('as_price').value.replace(/\D/g,'')) || 0,
+      min: Number(document.getElementById('as_min').value.replace(/\D/g,'')) || 45,
+      note: document.getElementById('as_note').value.trim()
+    });
+    saveJson('hs_services_v1', SERVICES);
+    document.getElementById('as_name').value = '';
+    document.getElementById('as_price').value = '';
+    document.getElementById('as_min').value = '';
+    document.getElementById('as_note').value = '';
+    syncSelects(); renderMenu(); renderAdminEditors();
+  });
+
+  document.getElementById('saveScheduleCfgBtn').addEventListener('click', () => {
+    const dArr = document.getElementById('ad_designers').value.split(',').map(x => x.trim()).filter(Boolean);
+    const sArr = document.getElementById('ad_slots').value.split(',').map(x => x.trim()).filter(Boolean);
+    if (dArr.length) { DESIGNERS = dArr; saveJson('hs_designers_v1', DESIGNERS); }
+    if (sArr.length) { TIME_SLOTS = sArr; saveJson('hs_slots_v1', TIME_SLOTS); }
+    syncSelects(); renderSlots();
+  });
+
+  document.getElementById('addStyleBtn').addEventListener('click', () => {
+    const title = document.getElementById('ast_title').value.trim();
+    if (!title) return;
+    STYLES.push({
+      id: 'st_' + Date.now(),
+      scat: document.getElementById('ast_cat').value,
+      title,
+      desc: document.getElementById('ast_desc').value.trim() || '추천 스타일',
+      svc: document.getElementById('ast_svc').value || (SERVICES[0] && SERVICES[0].id) || 'cut_w',
+      bg: 'linear-gradient(135deg,#fde68a,#f59e0b)'
+    });
+    saveJson('hs_styles_v1', STYLES);
+    document.getElementById('ast_title').value = '';
+    document.getElementById('ast_desc').value = '';
+    renderStyles(); renderAdminEditors();
+  });
+  renderAdmin();
+})();
+</script>
+</body>
+</html>
