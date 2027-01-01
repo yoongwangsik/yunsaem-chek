@@ -1209,31 +1209,38 @@
     }
     let tInit = '';
     try { tInit = localStorage.getItem(`b3p_wk_txt_${di}_${h}`) || ''; } catch(e) {}
-    td.innerHTML = `<div class="wk-cell-paint" title="눌러서 색칠">🎨 색 터치</div><input type="text" class="wk-cell-inp" placeholder="계획" aria-label="${days[di]} ${String(h).padStart(2,'0')}시 계획">`;
+    const WK_CYCLE = ['', 'pink', 'orange', 'green', 'sky', 'purple'];
+    const WK_LBL = { '': '색 터치', pink: '분홍', orange: '주황', green: '연두', sky: '하늘', purple: '보라' };
+    td.innerHTML = `<div class="wk-cell-paint" title="눌러서 색 변경">${WK_LBL[saved || ''] || '색 터치'}</div><input type="text" class="wk-cell-inp" placeholder="계획" aria-label="${days[di]} ${String(h).padStart(2,'0')}시 계획">`;
     const paintBar = td.querySelector('.wk-cell-paint');
     const cellInp = td.querySelector('.wk-cell-inp');
     if (tInit) cellInp.value = tInit;
 
-    function paintCell() {
+    function applyWkColor(nextColor) {
       td.className = 'slot';
-      if (activeColor) {
-        td.dataset.c = activeColor;
-        td.classList.add('slot-' + activeColor);
-        try { localStorage.setItem(k, activeColor); } catch(e) {}
+      if (nextColor && colorLabels[nextColor]) {
+        td.dataset.c = nextColor;
+        td.classList.add('slot-' + nextColor);
+        try { localStorage.setItem(k, nextColor); } catch(e) {}
       } else {
+        nextColor = '';
         td.dataset.c = '';
         try { localStorage.setItem(k, ''); } catch(e) {}
       }
+      paintBar.textContent = WK_LBL[nextColor] || '색 터치';
       selectWkCell(di, h);
       renderColorSummary();
       if (window.__syncDailyFromWk) {
-        window.__syncDailyFromWk(di, h, activeColor || '');
+        window.__syncDailyFromWk(di, h, nextColor);
       }
       flashSaved();
     }
     paintBar.addEventListener('click', (e) => {
       e.stopPropagation();
-      paintCell();
+      const cur = td.dataset.c || '';
+      const idx = WK_CYCLE.indexOf(cur);
+      const nextColor = WK_CYCLE[(idx + 1) % WK_CYCLE.length];
+      applyWkColor(nextColor);
     });
     cellInp.addEventListener('focus', () => {
       selectWkCell(di, h);
@@ -1249,7 +1256,10 @@
     });
     td.addEventListener('click', (e) => {
       if (e.target === cellInp) return;
-      paintCell();
+      const cur = td.dataset.c || '';
+      const idx = WK_CYCLE.indexOf(cur);
+      const nextColor = WK_CYCLE[(idx + 1) % WK_CYCLE.length];
+      applyWkColor(nextColor);
     });
   });
   selectWkCell(todayWkDi, 7);
