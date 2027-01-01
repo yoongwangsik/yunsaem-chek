@@ -54,8 +54,8 @@
     border: 1px solid #34d39966; white-space: nowrap;
   }
   nav.tabs {
-    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 4px; position: sticky; top: 0; z-index: 20;
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px; position: sticky; top: 0; z-index: 20;
     background: var(--bg); padding: 6px 0 10px;
   }
   .tab-btn {
@@ -265,6 +265,7 @@
     <button class="tab-btn" data-tab="map">매장</button>
     <button class="tab-btn" data-tab="admin">예약표</button>
     <button class="tab-btn" data-tab="inv">재고</button>
+    <button class="tab-btn" data-tab="staff">직원</button>
   </nav>
 
   <!-- 1. 예약하기 -->
@@ -525,6 +526,41 @@
           <input type="text" id="iv_note" placeholder="구매처 / 메모">
         </div>
         <button class="btn-primary" id="addInvBtn" style="margin-top:8px;">+ 품목 추가</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. 직원관리 -->
+  <section class="panel" id="panel-staff">
+    <details class="help-fold"><summary>❓ 직원 사용법 보기</summary><div class="help-body">• 우리 매장 선생님·직원 명단과 오늘 근무 상태(<b>출근중 · 휴무 · 외출</b>), 연락처, 정기 휴무일, 수수료율을 한눈에 관리해요.<br>• 상태 버튼을 톡 누르면 <b>출근중 → 휴무 → 외출</b>로 바로 바뀌고, 아래에서 새 직원을 추가할 수 있어요.</div></details>
+    <div class="card">
+      <div class="sec-head">
+        <h2>👥 직원 · 근무 관리</h2>
+        <span class="st-btn" id="staffWorkBadge" style="background:#059669;color:#fff;">출근 0명</span>
+      </div>
+      <div class="kpi-row" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+        <div class="kpi"><div class="k-num" id="staffTotalCnt">0명</div><div class="k-lbl">전체 직원</div></div>
+        <div class="kpi"><div class="k-num" id="staffOnCnt" style="color:#34d399;">0명</div><div class="k-lbl">오늘 출근</div></div>
+        <div class="kpi"><div class="k-num" id="staffOffCnt" style="color:#fbbf24;">0명</div><div class="k-lbl">휴무·외출</div></div>
+      </div>
+      <div id="staffListWrap" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #3b465e;">
+        <div style="font-size:13.5px;font-weight:800;color:#a7f3d0;margin-bottom:6px;">+ 새 직원 추가</div>
+        <div class="grid-2">
+          <input type="text" id="sf_name" placeholder="이름 (예: 김지훈)">
+          <select id="sf_role">
+            <option value="원장님 (대표)">원장님 (대표)</option>
+            <option value="수석 디자이너">수석 디자이너</option>
+            <option value="디자이너" selected>디자이너</option>
+            <option value="인턴·스태프">인턴·스태프</option>
+            <option value="관리 선생님">관리 선생님</option>
+          </select>
+          <input type="tel" id="sf_phone" placeholder="연락처 (010-0000-0000)">
+          <input type="text" id="sf_dayoff" placeholder="정기 휴무 (예: 매주 화요일)">
+          <input type="text" id="sf_rate" inputmode="numeric" placeholder="수수료율 % (예: 35)">
+          <input type="text" id="sf_note" placeholder="메모 (전문 시술 등)">
+        </div>
+        <button class="btn-primary" id="addStaffBtn" style="margin-top:8px;">+ 직원 추가</button>
       </div>
     </div>
   </section>
@@ -1621,6 +1657,102 @@
         impInp.value = '';
       });
     }
+  })();
+
+  // --- 👥 직원 · 근무 관리 (hs_staff_v1) ---
+  (function initSalonStaff() {
+    const KEY = 'hs_staff_v1';
+    const DEFAULT_STAFF = [
+      { id: 'stf1', name: '원장님 (대표)', role: '원장님 (대표)', phone: '', dayoff: '매주 월요일', rate: 50, status: '출근중', note: '전체 시술 총괄' },
+      { id: 'stf2', name: '수석 디자이너', role: '수석 디자이너', phone: '', dayoff: '매주 화요일', rate: 40, status: '출근중', note: '열펌·레이어드컷 전문' },
+      { id: 'stf3', name: '디자이너 1', role: '디자이너', phone: '', dayoff: '매주 수요일', rate: 35, status: '출근중', note: '염색·남성컷' },
+      { id: 'stf4', name: '디자이너 2', role: '디자이너', phone: '', dayoff: '매주 목요일', rate: 35, status: '휴무', note: '단발·볼륨매직' },
+      { id: 'stf5', name: '관리 선생님', role: '관리 선생님', phone: '', dayoff: '매주 금요일', rate: 30, status: '출근중', note: '두피·클리닉 케어' }
+    ];
+    let staff = loadJson(KEY, DEFAULT_STAFF);
+    if (!Array.isArray(staff)) staff = DEFAULT_STAFF.slice();
+    const wrap = document.getElementById('staffListWrap');
+    const totalEl = document.getElementById('staffTotalCnt');
+    const onEl = document.getElementById('staffOnCnt');
+    const offEl = document.getElementById('staffOffCnt');
+    const badgeEl = document.getElementById('staffWorkBadge');
+    const addBtn = document.getElementById('addStaffBtn');
+    if (!wrap) return;
+
+    const CYCLE = ['출근중', '휴무', '외출'];
+    const COLOR = { '출근중': '#059669', '휴무': '#d97706', '외출': '#2563eb' };
+
+    function renderStaff() {
+      const onCnt = staff.filter(x => x.status === '출근중').length;
+      const offCnt = staff.length - onCnt;
+      if (totalEl) totalEl.textContent = staff.length + '명';
+      if (onEl) onEl.textContent = onCnt + '명';
+      if (offEl) offEl.textContent = offCnt + '명';
+      if (badgeEl) badgeEl.textContent = `출근 ${onCnt}명`;
+      if (!staff.length) {
+        wrap.innerHTML = '<div style="text-align:center;color:var(--muted);padding:14px;">등록된 직원이 없습니다.</div>';
+        return;
+      }
+      wrap.innerHTML = '';
+      staff.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.style.cssText = 'background:#0b1220;border:1px solid #334155;border-radius:10px;padding:10px;';
+        const top = document.createElement('div');
+        top.style.cssText = 'display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;';
+        top.innerHTML =
+          `<div style="flex:1;min-width:130px;">` +
+          `<div style="font-size:15px;font-weight:900;color:#f8fafc;">${p.name} <span style="font-size:11.5px;color:#93c5fd;font-weight:700;">${p.role || ''}</span></div>` +
+          `<div style="font-size:12px;color:#94a3b8;margin-top:2px;">휴무: ${p.dayoff || '-'} · 수수료 ${p.rate || 0}%${p.phone ? ' · ' + p.phone : ''}</div>` +
+          (p.note ? `<div style="font-size:11.5px;color:#cbd5e1;margin-top:2px;">메모: ${p.note}</div>` : '') +
+          `</div>`;
+
+        const stBtn = document.createElement('button');
+        stBtn.type = 'button';
+        stBtn.style.cssText = `min-height:32px;padding:4px 10px;border-radius:8px;border:none;background:${COLOR[p.status] || '#475569'};color:#fff;font-size:12px;font-weight:900;cursor:pointer;`;
+        stBtn.textContent = p.status || '출근중';
+        stBtn.addEventListener('click', () => {
+          const curIdx = CYCLE.indexOf(p.status);
+          p.status = CYCLE[(curIdx + 1) % CYCLE.length];
+          saveJson(KEY, staff);
+          renderStaff();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.style.cssText = 'min-height:32px;padding:4px 9px;border-radius:8px;border:1px solid #ef4444;background:#7f1d1d;color:#fee2e2;font-size:12px;font-weight:800;cursor:pointer;';
+        delBtn.textContent = '삭제';
+        delBtn.addEventListener('click', () => {
+          staff.splice(idx, 1);
+          saveJson(KEY, staff);
+          renderStaff();
+        });
+
+        top.appendChild(stBtn);
+        top.appendChild(delBtn);
+        card.appendChild(top);
+        wrap.appendChild(card);
+      });
+    }
+
+    if (addBtn) {
+      addBtn.addEventListener('click', () => {
+        const name = (document.getElementById('sf_name') || {}).value?.trim();
+        if (!name) return;
+        const role = (document.getElementById('sf_role') || {}).value || '디자이너';
+        const phone = (document.getElementById('sf_phone') || {}).value?.trim() || '';
+        const dayoff = (document.getElementById('sf_dayoff') || {}).value?.trim() || '';
+        const rate = Number((document.getElementById('sf_rate') || {}).value || 35) || 0;
+        const note = (document.getElementById('sf_note') || {}).value?.trim() || '';
+        staff.push({ id: 'stf' + Date.now(), name, role, phone, dayoff, rate, status: '출근중', note });
+        saveJson(KEY, staff);
+        ['sf_name','sf_phone','sf_dayoff','sf_rate','sf_note'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        renderStaff();
+      });
+    }
+    renderStaff();
   })();
 })();
 </script>
