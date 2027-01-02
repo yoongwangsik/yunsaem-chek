@@ -54,8 +54,8 @@
     border: 1px solid #34d39966; white-space: nowrap;
   }
   nav.tabs {
-    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 3px; position: sticky; top: 0; z-index: 20;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px; position: sticky; top: 0; z-index: 20;
     background: var(--bg); padding: 6px 0 10px;
   }
   .tab-btn {
@@ -266,6 +266,7 @@
     <button class="tab-btn" data-tab="admin">예약표</button>
     <button class="tab-btn" data-tab="inv">재고</button>
     <button class="tab-btn" data-tab="staff">직원</button>
+    <button class="tab-btn" data-tab="cust">고객</button>
   </nav>
 
   <!-- 1. 예약하기 -->
@@ -581,6 +582,41 @@
       </div>
       <p class="hint" style="margin:4px 0 8px;">칸을 톡 누를 때마다 <b>빈칸 → ○ 출근 → △ 지각 → ✕ 결근 → 휴 휴무</b>로 바뀌고, 오른쪽 월 합계가 자동 계산됩니다. (가로로 밀어 보세요)</p>
       <div id="attTableWrap" style="overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #334155;border-radius:8px;background:#0b1220;"></div>
+    </div>
+  </section>
+
+  <!-- 8. 고객관리 -->
+  <section class="panel" id="panel-cust">
+    <details class="help-fold"><summary>❓ 고객 사용법 보기</summary><div class="help-body">• 단골 손님의 <b>시술 레시피(염색 호수·열펌 온도)</b>, <b>모발·두피 주의사항</b>, <b>마지막 방문일·횟수</b>, <b>담당 선생님</b>을 저장해요.<br>• 등급 배지(<b>일반→단골→VIP</b>)나 <b>+1회</b> 버튼을 누르면 바로 갱신되고, 디자이너용 앱과 같은 저장 키(<code>hs_customers_v1</code>)를 써요.</div></details>
+    <div class="card">
+      <div class="sec-head">
+        <h2>💎 고객 · 시술 레시피 관리</h2>
+        <span class="st-btn" id="custCountBadge" style="background:#0284c7;color:#fff;">0명</span>
+      </div>
+      <input type="search" id="custSearchInp" placeholder="이름 · 연락처 · 시술 레시피 검색" style="margin-bottom:8px;">
+      <div id="custListWrap" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #3b465e;">
+        <div style="font-size:13.5px;font-weight:800;color:#7dd3fc;margin-bottom:6px;">+ 새 고객 등록</div>
+        <div class="grid-2">
+          <input type="text" id="cu_name" placeholder="고객명 (예: 김지영)">
+          <input type="tel" id="cu_phone" placeholder="연락처 (010-0000-0000)">
+          <select id="cu_des">
+            <option value="원장님 (대표)">원장님 (대표)</option>
+            <option value="수석 디자이너">수석 디자이너</option>
+            <option value="디자이너 1">디자이너 1</option>
+            <option value="디자이너 2">디자이너 2</option>
+            <option value="관리 선생님">관리 선생님</option>
+          </select>
+          <select id="cu_grade">
+            <option value="일반">일반</option>
+            <option value="단골" selected>단골</option>
+            <option value="VIP">VIP</option>
+          </select>
+        </div>
+        <input type="text" id="cu_recipe" placeholder="시술 레시피 (예: 애쉬브라운 7호 + 산화제 6%)" style="margin-top:6px;">
+        <input type="text" id="cu_note" placeholder="모발·두피 주의 (예: 두피 민감, 앞머리 눈썹선)" style="margin-top:6px;">
+        <button class="btn-primary" id="addCustBtn" style="margin-top:8px;">+ 고객 추가</button>
+      </div>
     </div>
   </section>
   <!-- 4-way hairstyle gallery modal -->
@@ -1935,6 +1971,82 @@
       }
       renderClock();
     }
+  })();
+
+  // --- 💎 고객 · 시술 레시피 관리 (hs_customers_v1) ---
+  (function initSalonCustomers() {
+    const KEY = 'hs_customers_v1';
+    const DEFAULT_CUST = [
+      { id: 'c1', name: '김지영(샘플)', phone: '010-1234-5678', des: '원장님 (대표)', grade: 'VIP', visits: 12, lastDate: '2026-12-18', recipe: '레이어드 C컬 펌 · 열온도 120도', note: '숱 많음 · 앞머리 눈썹 위' },
+      { id: 'c2', name: '박서연(샘플)', phone: '010-2345-6789', des: '원장님 (대표)', grade: '단골', visits: 5, lastDate: '2026-12-22', recipe: '볼륨매직 · 손상모 전처리', note: '두피 민감 (보호제 필수)' },
+      { id: 'c3', name: '이민호(샘플)', phone: '010-3333-4444', des: '수석 디자이너', grade: '단골', visits: 4, lastDate: '2026-12-28', recipe: '남성 가르마펌 + 다운펌', note: '옆머리 잘 뜸' }
+    ];
+    let custs = loadJson(KEY, DEFAULT_CUST);
+    if (!Array.isArray(custs)) custs = DEFAULT_CUST.slice();
+    const wrap = document.getElementById('custListWrap');
+    const badge = document.getElementById('custCountBadge');
+    const searchInp = document.getElementById('custSearchInp');
+    const addBtn = document.getElementById('addCustBtn');
+    if (!wrap) return;
+    const GRADES = ['일반', '단골', 'VIP'];
+    const GCOL = { '일반': '#475569', '단골': '#0284c7', 'VIP': '#b45309' };
+    const todayStr = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+
+    function renderCusts() {
+      const q = (searchInp && searchInp.value || '').trim().toLowerCase();
+      const rows = custs.filter(c => !q || (`${c.name} ${c.phone} ${c.recipe} ${c.note} ${c.des}`).toLowerCase().includes(q));
+      if (badge) badge.textContent = `${rows.length}명`;
+      if (!rows.length) {
+        wrap.innerHTML = '<div style="text-align:center;color:var(--muted);padding:14px;">일치하는 고객이 없습니다.</div>';
+        return;
+      }
+      wrap.innerHTML = '';
+      rows.forEach(c => {
+        const idx = custs.findIndex(x => x.id === c.id);
+        const card = document.createElement('div');
+        card.style.cssText = 'background:#0b1220;border:1px solid #334155;border-radius:10px;padding:10px;';
+        card.innerHTML =
+          `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">` +
+          `<div style="flex:1;min-width:130px;font-size:15px;font-weight:900;color:#f8fafc;">${c.name} <span style="font-size:11.5px;color:#93c5fd;font-weight:700;">${c.des || ''}</span></div>` +
+          `<button type="button" data-cact="grade" style="min-height:26px;padding:2px 8px;border-radius:6px;border:none;background:${GCOL[c.grade] || '#475569'};color:#fff;font-size:11.5px;font-weight:900;cursor:pointer;">${c.grade || '일반'}</button>` +
+          `<button type="button" data-cact="visit" style="min-height:26px;padding:2px 8px;border-radius:6px;border:1px solid #10b981;background:#064e3b;color:#d1fae5;font-size:11.5px;font-weight:800;cursor:pointer;">+1회 (${c.visits || 0})</button>` +
+          `<button type="button" data-cact="del" style="min-height:26px;padding:2px 8px;border-radius:6px;border:1px solid #ef4444;background:#7f1d1d;color:#fee2e2;font-size:11.5px;font-weight:800;cursor:pointer;">삭제</button>` +
+          `</div>` +
+          `<div style="font-size:12px;color:#94a3b8;margin-bottom:4px;">최근 방문: <b style="color:#fde68a;">${c.lastDate || '-'}</b>${c.phone ? ` · <a href="tel:${c.phone.replace(/[^0-9]/g,'')}" style="color:#7dd3fc;text-decoration:none;font-weight:800;">${c.phone}</a>` : ''}</div>` +
+          (c.recipe ? `<div style="font-size:12.5px;color:#6ee7b7;margin-bottom:2px;"><b>레시피:</b> ${c.recipe}</div>` : '') +
+          (c.note ? `<div style="font-size:12px;color:#cbd5e1;"><b>주의:</b> ${c.note}</div>` : '');
+        card.querySelector('[data-cact="grade"]')?.addEventListener('click', () => {
+          c.grade = GRADES[(GRADES.indexOf(c.grade) + 1) % GRADES.length];
+          saveJson(KEY, custs); renderCusts();
+        });
+        card.querySelector('[data-cact="visit"]')?.addEventListener('click', () => {
+          c.visits = Number(c.visits || 0) + 1;
+          c.lastDate = todayStr;
+          saveJson(KEY, custs); renderCusts();
+        });
+        card.querySelector('[data-cact="del"]')?.addEventListener('click', () => {
+          if (idx >= 0) { custs.splice(idx, 1); saveJson(KEY, custs); renderCusts(); }
+        });
+        wrap.appendChild(card);
+      });
+    }
+    if (searchInp) searchInp.addEventListener('input', renderCusts);
+    if (addBtn) {
+      addBtn.addEventListener('click', () => {
+        const name = (document.getElementById('cu_name') || {}).value?.trim();
+        if (!name) return;
+        const phone = (document.getElementById('cu_phone') || {}).value?.trim() || '';
+        const des = (document.getElementById('cu_des') || {}).value || '원장님 (대표)';
+        const grade = (document.getElementById('cu_grade') || {}).value || '단골';
+        const recipe = (document.getElementById('cu_recipe') || {}).value?.trim() || '';
+        const note = (document.getElementById('cu_note') || {}).value?.trim() || '';
+        custs.unshift({ id: 'c' + Date.now(), name, phone, des, grade, visits: 1, lastDate: todayStr, recipe, note });
+        saveJson(KEY, custs);
+        ['cu_name','cu_phone','cu_recipe','cu_note'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        renderCusts();
+      });
+    }
+    renderCusts();
   })();
 })();
 </script>
