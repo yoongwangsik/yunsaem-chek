@@ -729,10 +729,32 @@
       </details>
     </div>
     <div class="card">
-      <h2>교육훈련 · 자격증/면허 기록</h2>
-      <p class="hint">수료한 교육과 취득한 자격증을 한곳에 모아 두세요.</p>
-      <div id="eduList"></div>
-      <button class="btn-primary" id="addEduBtn">+ 교육 · 자격 항목 추가</button>
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+        <div style="min-width:0;flex:1;">
+          <h2 style="margin:0 0 2px;">교육훈련 · 자격증/면허 기록</h2>
+          <p class="hint" style="margin:0;">줄을 눌러 선택한 뒤 위 버튼으로 수정·삭제하세요. (자동 저장)</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button type="button" id="eduTopSaveBtn" style="min-height:36px;padding:0 12px;border-radius:8px;border:1px solid #10b981;background:#064e3b;color:#d1fae5;font-size:13px;font-weight:800;cursor:pointer;">수정·저장</button>
+          <button type="button" id="eduTopDelBtn" class="btn-del" style="min-height:36px;padding:0 12px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;">삭제</button>
+        </div>
+      </div>
+      <div id="eduStatusMsg" style="font-size:12.5px;color:#34d399;font-weight:700;min-height:18px;margin-bottom:4px;"></div>
+      <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #334155;border-radius:10px;">
+        <table id="eduTable" style="width:100%;min-width:620px;border-collapse:collapse;background:#0f172a;">
+          <thead>
+            <tr style="background:#1e293b;color:#7dd3fc;font-size:13px;font-weight:800;">
+              <th style="padding:8px 6px;border-bottom:1px solid #334155;border-right:1px solid #334155;width:108px;text-align:center;">구분</th>
+              <th style="padding:8px 6px;border-bottom:1px solid #334155;border-right:1px solid #334155;width:96px;text-align:center;">기간</th>
+              <th style="padding:8px 6px;border-bottom:1px solid #334155;border-right:1px solid #334155;min-width:160px;text-align:left;">교육명 / 자격증명</th>
+              <th style="padding:8px 6px;border-bottom:1px solid #334155;border-right:1px solid #334155;width:118px;text-align:left;">기관 / 발급처</th>
+              <th style="padding:8px 6px;border-bottom:1px solid #334155;width:138px;text-align:left;">비고</th>
+            </tr>
+          </thead>
+          <tbody id="eduList"></tbody>
+        </table>
+      </div>
+      <button type="button" class="btn-primary" id="addEduBtn" style="margin-top:10px;">+ 교육 · 자격 항목 추가</button>
     </div>
   </section>
 
@@ -1582,87 +1604,114 @@
   function saveEduIds(ids) {
     try { localStorage.setItem('b3p_edu_ids', JSON.stringify(ids)); } catch(e) {}
   }
+  let selectedEduId = null;
+  let eduMsgTimer = null;
+  function showEduMsg(msg, isErr) {
+    const el = document.getElementById('eduStatusMsg');
+    if (!el) return;
+    el.style.color = isErr ? '#f87171' : '#34d399';
+    el.textContent = msg;
+    clearTimeout(eduMsgTimer);
+    eduMsgTimer = setTimeout(() => { el.textContent = ''; }, 2000);
+  }
   function renderEdu() {
     const ids = getEduIds();
+    if (!ids.includes(selectedEduId)) selectedEduId = ids[0] || null;
     eduList.innerHTML = '';
-    ids.forEach((id, idx) => {
-      const row = document.createElement('div');
-      row.className = 'rec-row';
-      row.style.cssText = 'border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:12px;background:#0f172a;';
-      row.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;">
-          <div style="font-size:14px;font-weight:800;color:#7dd3fc;">항목 ${idx + 1}</div>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span class="edu-saved-tag" style="font-size:12px;color:#34d399;font-weight:700;"></span>
-            <button type="button" class="btn-save-edu" style="min-height:32px;padding:0 10px;border-radius:8px;border:1px solid #10b981;background:#064e3b;color:#d1fae5;font-size:13px;font-weight:800;cursor:pointer;">수정·저장</button>
-            <button type="button" class="btn-del" data-del="${id}" style="min-height:32px;padding:0 10px;font-size:13px;">삭제</button>
-          </div>
-        </div>
-        <div class="grid-2" style="gap:8px;margin-bottom:6px;">
-          <label style="display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:#94a3b8;font-weight:700;">구분
-            <select data-ek="b3p_edu_${id}_type">
-              <option value="자격증">자격증 / 면허</option>
-              <option value="교육훈련">교육훈련 / 세미나</option>
-            </select>
-          </label>
-          <label style="display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:#94a3b8;font-weight:700;">기간 / 취득일
-            <input type="text" data-ek="b3p_edu_${id}_date" placeholder="예: 2027.03">
-          </label>
-        </div>
-        <label style="display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:#94a3b8;font-weight:700;margin-bottom:6px;">교육명 / 자격증명
-          <input type="text" data-ek="b3p_edu_${id}_name" placeholder="교육명 또는 자격증 이름 입력">
-        </label>
-        <div class="grid-2" style="gap:8px;">
-          <label style="display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:#94a3b8;font-weight:700;">기관 / 발급처
-            <input type="text" data-ek="b3p_edu_${id}_org" placeholder="기관 또는 발급처">
-          </label>
-          <label style="display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:#94a3b8;font-weight:700;">비고 (강사 · 메모)
-            <input type="text" data-ek="b3p_edu_${id}_note" placeholder="강사 · 메모">
-          </label>
-        </div>
+    if (ids.length === 0) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td colspan="5" style="padding:18px;text-align:center;color:#94a3b8;font-size:13px;">등록된 항목이 없어요. 아래 <b>+ 교육 · 자격 항목 추가</b>를 눌러 주세요.</td>';
+      eduList.appendChild(tr);
+      return;
+    }
+    const cellStyle = 'padding:4px;border-bottom:1px solid #334155;border-right:1px solid #334155;vertical-align:middle;';
+    const inpStyle = 'width:100%;min-height:36px;padding:4px 6px;border:1px solid transparent;border-radius:6px;background:transparent;color:#f8fafc;font-size:13px;outline:none;';
+    ids.forEach(id => {
+      const tr = document.createElement('tr');
+      tr.dataset.eid = id;
+      const isSel = id === selectedEduId;
+      tr.style.background = isSel ? 'rgba(16,185,129,0.14)' : 'transparent';
+      tr.innerHTML = `
+        <td style="${cellStyle}">
+          <select data-ek="b3p_edu_${id}_type" style="${inpStyle}background:#1e293b;border-color:#334155;">
+            <option value="자격증">자격증/면허</option>
+            <option value="교육훈련">교육훈련</option>
+          </select>
+        </td>
+        <td style="${cellStyle}"><input type="text" data-ek="b3p_edu_${id}_date" placeholder="2027.03" style="${inpStyle}text-align:center;"></td>
+        <td style="${cellStyle}"><input type="text" data-ek="b3p_edu_${id}_name" placeholder="교육명·자격증명" style="${inpStyle}font-weight:700;"></td>
+        <td style="${cellStyle}"><input type="text" data-ek="b3p_edu_${id}_org" placeholder="기관·발급처" style="${inpStyle}"></td>
+        <td style="padding:4px;border-bottom:1px solid #334155;vertical-align:middle;"><input type="text" data-ek="b3p_edu_${id}_note" placeholder="비고·메모" style="${inpStyle}"></td>
       `;
-      const savedTag = row.querySelector('.edu-saved-tag');
-      let tagTimer = null;
-      const showCardSaved = (msg) => {
-        if (!savedTag) return;
-        savedTag.textContent = msg || '✓ 저장됨';
-        clearTimeout(tagTimer);
-        tagTimer = setTimeout(() => { savedTag.textContent = ''; }, 1600);
-      };
-      const fields = row.querySelectorAll('[data-ek]');
-      const saveAllRow = () => {
-        fields.forEach(el => {
-          try { localStorage.setItem(el.dataset.ek, el.value); } catch(e) {}
+      const selectRow = () => {
+        selectedEduId = id;
+        eduList.querySelectorAll('tr').forEach(r => {
+          r.style.background = (r.dataset.eid === id) ? 'rgba(16,185,129,0.14)' : 'transparent';
         });
-        flashSaved();
-        showCardSaved('✓ 저장됨');
       };
-      fields.forEach(el => {
+      tr.addEventListener('click', selectRow);
+      tr.querySelectorAll('[data-ek]').forEach(el => {
         const k = el.dataset.ek;
         const v = getValOrSample(k);
         if (v !== null) el.value = v;
+        el.addEventListener('focus', () => {
+          selectRow();
+          el.style.borderColor = '#10b981';
+          el.style.background = '#1e293b';
+        });
+        el.addEventListener('blur', () => {
+          if (el.tagName !== 'SELECT') {
+            el.style.borderColor = 'transparent';
+            el.style.background = 'transparent';
+          }
+        });
         el.addEventListener('input', () => {
-          try { localStorage.setItem(k, el.value); flashSaved(); showCardSaved('✓ 자동저장'); } catch(e) {}
+          try { localStorage.setItem(k, el.value); flashSaved(); showEduMsg('✓ 자동 저장됨'); } catch(e) {}
         });
         el.addEventListener('change', () => {
-          try { localStorage.setItem(k, el.value); flashSaved(); showCardSaved('✓ 저장됨'); } catch(e) {}
+          try { localStorage.setItem(k, el.value); flashSaved(); showEduMsg('✓ 저장됨'); } catch(e) {}
         });
       });
-      const saveBtn = row.querySelector('.btn-save-edu');
-      if (saveBtn) {
-        saveBtn.addEventListener('click', () => {
-          saveAllRow();
-          const nameInp = row.querySelector(`[data-ek="b3p_edu_${id}_name"]`);
-          if (nameInp && nameInp.focus) nameInp.focus();
-        });
-      }
-      row.querySelector('[data-del]').addEventListener('click', () => {
-        const next = getEduIds().filter(x => x !== id);
-        saveEduIds(next);
-        ['type','date','name','org','note'].forEach(f => {
-          try { localStorage.removeItem(`b3p_edu_${id}_${f}`); } catch(e) {}
-        });
-        renderEdu();
+      eduList.appendChild(tr);
+    });
+  }
+  document.getElementById('eduTopSaveBtn').addEventListener('click', () => {
+    eduList.querySelectorAll('[data-ek]').forEach(el => {
+      try { localStorage.setItem(el.dataset.ek, el.value); } catch(e) {}
+    });
+    flashSaved();
+    showEduMsg('✓ 모든 항목이 저장됐어요');
+  });
+  document.getElementById('eduTopDelBtn').addEventListener('click', () => {
+    const ids = getEduIds();
+    if (!selectedEduId || !ids.includes(selectedEduId)) {
+      showEduMsg('삭제할 줄을 먼저 눌러 선택해 주세요', true);
+      return;
+    }
+    const delId = selectedEduId;
+    const next = ids.filter(x => x !== delId);
+    saveEduIds(next);
+    ['type','date','name','org','note'].forEach(f => {
+      try { localStorage.removeItem(`b3p_edu_${delId}_${f}`); } catch(e) {}
+    });
+    selectedEduId = next[0] || null;
+    renderEdu();
+    flashSaved();
+    showEduMsg('선택한 항목을 삭제했어요');
+  });
+  document.getElementById('addEduBtn').addEventListener('click', () => {
+    const ids = getEduIds();
+    const newId = 'e' + Date.now();
+    ids.push(newId);
+    selectedEduId = newId;
+    saveEduIds(ids);
+    renderEdu();
+    flashSaved();
+    showEduMsg('새 줄을 추가했어요');
+    const nameInp = eduList.querySelector(`[data-ek="b3p_edu_${newId}_name"]`);
+    if (nameInp && nameInp.focus) nameInp.focus();
+  });
+  renderEdu();
         flashSaved();
       });
       eduList.appendChild(row);
