@@ -914,9 +914,9 @@
           <div class="m-name">${s.name}</div>
           <div class="m-meta">${s.cat} · 약 ${s.min}분 · ${s.note}</div>
         </div>
-        <div style="text-align:right;">
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;white-space:nowrap;">
           <div class="m-price">${s.price.toLocaleString()}원</div>
-          <button class="btn-sub" style="min-height:32px;padding:3px 10px;margin-top:4px;font-size:12.5px;" data-pick="${s.id}">예약</button>
+          <button class="btn-sub" style="min-height:32px;padding:3px 10px;font-size:12.5px;" data-pick="${s.id}">예약</button>
         </div>
       </div>
     `).join('');
