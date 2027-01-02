@@ -1404,9 +1404,14 @@
     });
   }
   const wkTable = document.getElementById('weekTable');
-  // Highlight today's weekday column (KST) in 주간5색
+  // Highlight today's weekday column (KST) in 주간계획 & auto-compute this week's dates
   const _nowKst = new Date(Date.now() + (9 * 60 + new Date().getTimezoneOffset()) * 60000);
   const todayWkDi = (_nowKst.getDay() + 6) % 7; // 0=월..6=일
+  const wkDates = days.map((_, di) => {
+    const dt = new Date(_nowKst.getTime());
+    dt.setDate(_nowKst.getDate() - todayWkDi + di);
+    return `${dt.getMonth() + 1}/${dt.getDate()}`;
+  });
   window.__jumpToWkDay = function(di) {
     openTab('weekly');
     selectWkCell(di, 7);
@@ -1416,7 +1421,7 @@
     }, 60);
   };
   let headHtml = '<thead><tr><th>시간</th>' + days.map((d, di) =>
-    `<th data-di="${di}" class="${di === todayWkDi ? 'wk-today' : ''}">${di === todayWkDi ? d + '★' : d}</th>`
+    `<th data-di="${di}" class="${di === todayWkDi ? 'wk-today' : ''}">${di === todayWkDi ? d + '★' : d}<div style="font-size:12px;font-weight:700;opacity:0.9;margin-top:2px;">${wkDates[di]}</div></th>`
   ).join('') + '</tr></thead><tbody>';
   hours.forEach(h => {
     headHtml += `<tr><td class="hr">${String(h).padStart(2,'0')}:00</td>`;
@@ -1456,7 +1461,7 @@
     document.querySelectorAll('td.slot.slot-sel').forEach(x => x.classList.remove('slot-sel'));
     const td = document.querySelector(`td.slot[data-slot="b3p_wk_${di}_${h}"]`);
     if (td) td.classList.add('slot-sel');
-    if (wkSelLbl) wkSelLbl.textContent = `${days[di]} ${String(h).padStart(2,'0')}:00`;
+    if (wkSelLbl) wkSelLbl.textContent = `${wkDates[di]}(${days[di]}) ${String(h).padStart(2,'0')}:00`;
     if (wkPlanInp) {
       let txt = '';
       try { txt = localStorage.getItem(`b3p_wk_txt_${di}_${h}`) || ''; } catch(e) {}
