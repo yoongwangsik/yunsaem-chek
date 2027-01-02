@@ -731,7 +731,7 @@
     <div class="card">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
         <div style="min-width:0;flex:1;">
-          <h2 style="margin:0 0 2px;">교육훈련 · 자격증/면허 기록</h2>
+          <h2 style="margin:0 0 2px;">교육 및 자격증</h2>
           <p class="hint" style="margin:0;">줄을 눌러 선택한 뒤 위 버튼으로 수정·삭제하세요. (자동 저장)</p>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -741,11 +741,10 @@
       </div>
       <div id="eduStatusMsg" style="font-size:12.5px;color:#34d399;font-weight:700;min-height:18px;margin-bottom:4px;"></div>
       <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #334155;border-radius:10px;">
-        <table id="eduTable" style="width:100%;min-width:620px;border-collapse:collapse;background:#0f172a;">
+        <table id="eduTable" style="width:100%;min-width:510px;border-collapse:collapse;background:#0f172a;">
           <thead>
             <tr style="background:#1e293b;color:#7dd3fc;font-size:13px;font-weight:800;">
-              <th style="padding:8px 6px;border-bottom:1px solid #334155;border-right:1px solid #334155;width:108px;text-align:center;">구분</th>
-              <th style="padding:8px 6px;border-bottom:1px solid #334155;border-right:1px solid #334155;width:96px;text-align:center;">기간</th>
+              <th style="padding:8px 6px;border-bottom:1px solid #334155;border-right:1px solid #334155;width:100px;text-align:center;">기간</th>
               <th style="padding:8px 6px;border-bottom:1px solid #334155;border-right:1px solid #334155;min-width:160px;text-align:left;">교육명 / 자격증명</th>
               <th style="padding:8px 6px;border-bottom:1px solid #334155;border-right:1px solid #334155;width:118px;text-align:left;">기관 / 발급처</th>
               <th style="padding:8px 6px;border-bottom:1px solid #334155;width:138px;text-align:left;">비고</th>
@@ -1620,7 +1619,7 @@
     eduList.innerHTML = '';
     if (ids.length === 0) {
       const tr = document.createElement('tr');
-      tr.innerHTML = '<td colspan="5" style="padding:18px;text-align:center;color:#94a3b8;font-size:13px;">등록된 항목이 없어요. 아래 <b>+ 교육 · 자격 항목 추가</b>를 눌러 주세요.</td>';
+      tr.innerHTML = '<td colspan="4" style="padding:18px;text-align:center;color:#94a3b8;font-size:13px;">등록된 항목이 없어요. 아래 <b>+ 교육 · 자격 항목 추가</b>를 눌러 주세요.</td>';
       eduList.appendChild(tr);
       return;
     }
@@ -1632,12 +1631,6 @@
       const isSel = id === selectedEduId;
       tr.style.background = isSel ? 'rgba(16,185,129,0.14)' : 'transparent';
       tr.innerHTML = `
-        <td style="${cellStyle}">
-          <select data-ek="b3p_edu_${id}_type" style="${inpStyle}background:#1e293b;border-color:#334155;">
-            <option value="자격증">자격증/면허</option>
-            <option value="교육훈련">교육훈련</option>
-          </select>
-        </td>
         <td style="${cellStyle}"><input type="text" data-ek="b3p_edu_${id}_date" placeholder="2027.03" style="${inpStyle}text-align:center;"></td>
         <td style="${cellStyle}"><input type="text" data-ek="b3p_edu_${id}_name" placeholder="교육명·자격증명" style="${inpStyle}font-weight:700;"></td>
         <td style="${cellStyle}"><input type="text" data-ek="b3p_edu_${id}_org" placeholder="기관·발급처" style="${inpStyle}"></td>
