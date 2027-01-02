@@ -1865,14 +1865,16 @@
           row.innerHTML =
             `<div style="flex:1;min-width:110px;">` +
             `<div style="font-size:13.5px;font-weight:900;color:#f8fafc;">${p.name}</div>` +
-            `<div style="font-size:11.5px;color:#94a3b8;">출근 <b style="color:#6ee7b7;">${rec.in || '--:--'}</b> · ${rec.early ? `조퇴 <b style="color:#c4b5fd;">${rec.early}</b>` : `퇴근 <b style="color:#fcd34d;">${rec.out || '--:--'}</b>`}</div>` +
+            `<div style="font-size:11.5px;color:#94a3b8;">${rec.off ? '<b style="color:#cbd5e1;">오늘 휴무</b>' : `출근 <b style="color:#6ee7b7;">${rec.in || '--:--'}</b> · ${rec.early ? `조퇴 <b style="color:#c4b5fd;">${rec.early}</b>` : `퇴근 <b style="color:#fcd34d;">${rec.out || '--:--'}</b>`}`}</div>` +
             `</div>`;
           const inBtn = document.createElement('button');
           inBtn.type = 'button';
           inBtn.style.cssText = 'min-height:30px;padding:0 9px;border-radius:6px;border:none;background:#059669;color:#fff;font-size:12px;font-weight:800;cursor:pointer;';
           inBtn.textContent = '출근';
           inBtn.addEventListener('click', () => {
-            clkData[ck] = Object.assign({}, clkData[ck], { in: nowHM() });
+            const cur = Object.assign({}, clkData[ck], { in: nowHM() });
+            delete cur.off;
+            clkData[ck] = cur;
             saveJson(CLK_KEY, clkData);
             p.status = '출근중';
             saveJson(KEY, staff);
@@ -1911,9 +1913,23 @@
             }
             renderStaff();
           });
+          const offBtn = document.createElement('button');
+          offBtn.type = 'button';
+          offBtn.style.cssText = 'min-height:30px;padding:0 9px;border-radius:6px;border:none;background:#475569;color:#fff;font-size:12px;font-weight:800;cursor:pointer;';
+          offBtn.textContent = '휴무';
+          offBtn.addEventListener('click', () => {
+            clkData[ck] = { off: true };
+            saveJson(CLK_KEY, clkData);
+            p.status = '휴무';
+            saveJson(KEY, staff);
+            attData[`${todayYM}_${p.id}_${todayD}`] = '휴';
+            saveJson(ATT_KEY, attData);
+            renderStaff();
+          });
           row.appendChild(inBtn);
           row.appendChild(earlyBtn);
           row.appendChild(outBtn);
+          row.appendChild(offBtn);
           clkWrap.appendChild(row);
         });
       }
