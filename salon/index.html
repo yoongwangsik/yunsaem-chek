@@ -823,7 +823,7 @@
   // Per-section inline edit toggle buttons (swap view <-> editor directly in place!)
   const HIDE_WHEN_OPEN = {
     'ed-price': ['menuList', 'priceFilter'],
-    'ed-style': ['styleGrid', 'styleFilter']
+    'ed-style': ['styleGrid', 'styleFilter', 'styleSubFilter']
   };
   document.querySelectorAll('[data-toggle-sec]').forEach(btn => {
     const targetId = btn.dataset.toggleSec;
@@ -861,6 +861,20 @@
     tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === t));
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + t));
     if (t === 'book') renderSlots();
+    if (t === 'style' && !skipHist) {
+      const edSt = document.getElementById('ed-style');
+      if (edSt && edSt.classList.contains('open')) {
+        edSt.classList.remove('open');
+        const stBtn = document.querySelector('[data-toggle-sec="ed-style"]');
+        if (stBtn) stBtn.textContent = '✏️ 수정';
+        document.getElementById('styleFilter').style.display = '';
+        document.getElementById('styleGrid').style.display = '';
+      }
+      currentStyleCat = '전체'; currentStyleSub = '전체';
+      document.querySelectorAll('#styleFilter .chip').forEach(x => x.classList.toggle('active', x.dataset.scat === '전체'));
+      document.querySelectorAll('#styleSubFilter .chip').forEach(x => x.classList.toggle('active', x.dataset.ssub === '전체'));
+      renderStyles('전체', '전체');
+    }
     if (t === 'admin') renderAdmin();
     if (t === 'inv') renderInventory();
     if (changed && !skipHist && !hsFromPop) {
