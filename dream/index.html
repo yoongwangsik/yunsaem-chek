@@ -446,8 +446,8 @@
     </header>
 
     <nav class="tabs" id="mainTabs">
-      <button class="tab-btn active" data-tab="mission">사명·꿈</button>
-      <button class="tab-btn" data-tab="overview">한눈에</button>
+      <button class="tab-btn active" data-tab="overview">한눈에</button>
+      <button class="tab-btn" data-tab="mission">사명·꿈</button>
       <button class="tab-btn" data-tab="five">5개년</button>
       <button class="tab-btn" data-tab="year2027">2027년</button>
       <button class="tab-btn" data-tab="w12">12주·WOOP</button>
@@ -470,7 +470,7 @@
   <div class="detail-scroll" id="detailScroll">
 
   <!-- 1. 사명·버킷리스트 -->
-  <section class="panel active" id="panel-mission">
+  <section class="panel" id="panel-mission">
     <details class="help-fold"><summary>❓ 사명·꿈 사용법 보기</summary><div class="help-body">• 내가 왜 사는지, 10년 뒤 어떤 삶을 살고 싶은지 한 줄로 적는 곳이에요.<br>• 각 줄 오른쪽 <b>[○ 대기 | △ 실행중 | ✓ 완성]</b> 버튼으로 진행 상태를 표시하면 <b>한눈에</b> 탭에 자동 집계돼요.</div></details>
     <div class="guide-box">
       <b>📖 1. 사명·꿈 작성법</b> · 나의 큰 나침반이에요.<br>
@@ -518,7 +518,7 @@
   </section>
 
   <!-- 2. 한눈에 요약 대시보드 -->
-  <section class="panel" id="panel-overview">
+  <section class="panel active" id="panel-overview">
     <details class="help-fold"><summary>❓ 한눈에 사용법 보기</summary><div class="help-body">• 8개 메뉴 전체의 진행률(%)과 핵심 목표를 한 화면에서 확인하는 대시보드예요.<br>• 아무 카드나 누르면 그 메뉴로 바로 이동하고, 맨 아래 <b>🗂 과거 기록 보관함</b>에서 날짜별 스냅샷과 파일 백업을 관리할 수 있어요.</div></details>
     <div class="guide-box">
       <b>🧭 한눈에 보기</b> · 상위 메뉴의 핵심 내용을 한 화면에 모았어요. <b>카드를 톡 누르면 해당 메뉴로 바로 이동</b>합니다!
@@ -794,7 +794,7 @@
 
   // Tab switching + history back-button support (sessionStorage keeps device tab without touching localStorage)
   const tabBtns = document.querySelectorAll('.tab-btn');
-  let currentTabName = 'mission';
+  let currentTabName = 'overview';
   const tabHistory = [];
   function applyTabView(name) {
     tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
@@ -824,7 +824,7 @@
   tabBtns.forEach(b => b.addEventListener('click', () => openTab(b.dataset.tab)));
   try {
     const t = sessionStorage.getItem('b3p_tab');
-    const initTab = (t && document.getElementById('panel-' + t)) ? t : 'mission';
+    const initTab = (t && document.getElementById('panel-' + t)) ? t : 'overview';
     history.replaceState({ b3pTab: initTab }, '', '#tab-' + initTab);
     openTab(initTab, { skipHist: true });
   } catch(e) {}
