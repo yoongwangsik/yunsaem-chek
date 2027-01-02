@@ -374,7 +374,8 @@
   .fld-row {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
-  .st-toggle {
+  .st-toggle { display: none !important; }
+  .st-toggle-orig {
     display: inline-flex; align-items: center; gap: 4px;
     min-height: 36px; padding: 5px 12px; border-radius: 999px;
     border: 1.5px solid #64748b; background: #1e293b; color: #e2e8f0;
@@ -540,7 +541,7 @@
       </details>
     </div>
     <div class="card">
-      <h2>일간 실천 루틴 & 12주 점수판 (85% 성공)</h2>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;"><h2 style="margin:0;">일간 실천 루틴 & 12주 점수판 (85% 성공)</h2><span id="dailyTodayBadge" style="font-size:13px;font-weight:800;color:#fde68a;background:#1e293b;border:1px solid #475569;border-radius:99px;padding:3px 10px;"></span></div>
       <p class="hint">오른쪽 <b>○ 대기 · △ 실행중 · ✓ 완성</b> 버튼으로 오늘·이번 주 실천 상태를 한 번에 체크하세요!</p>
       <div style="margin-bottom:8px;">전체 달성률: <span class="score-pill" id="w12ScoreBadge">0%</span> <span style="font-size:12.5px;color:var(--muted);">(85% 이상 = 성공!)</span></div>
       <div class="week-scroll">
@@ -1033,6 +1034,16 @@
     tr.appendChild(tdSt);
     w12TriBody.appendChild(tr);
   }
+  (function updateDailyTodayBadge() {
+    const el = document.getElementById('dailyTodayBadge');
+    if (!el) return;
+    const nowKst = new Date(Date.now() + (9 * 60 + new Date().getTimezoneOffset()) * 60000);
+    const dn = ['일','월','화','수','목','금','토'][nowKst.getDay()];
+    const y = nowKst.getFullYear();
+    const m = String(nowKst.getMonth() + 1).padStart(2, '0');
+    const d = String(nowKst.getDate()).padStart(2, '0');
+    el.textContent = `${y}-${m}-${d} (${dn})`;
+  })();
   calcW12Score();
 
   // Build WOOP wrap with [ ○ | △ | ✓ ] on every row
