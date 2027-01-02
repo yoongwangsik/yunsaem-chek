@@ -9,7 +9,20 @@
 <meta name="apple-mobile-web-app-title" content="윤샘 나의 꿈">
 <meta name="theme-color" content="#0f172a">
 <meta name="format-detection" content="telephone=no">
-<title>윤샘 나의 꿈</title>
+<title>윤샘 나의 꿈 · 2027 연간·5개년 계획표</title>
+<meta name="description" content="2027년 연간 계획과 5개년 로드맵, 사명·꿈, 만다라트, 12주·WOOP 실행, 월간 KPT 회고, 주간 5색, 교육·자격, 독서 기록까지 한곳에서 관리하는 윤샘 나의 꿈 계획표 앱입니다.">
+<meta name="keywords" content="윤샘 나의 꿈, 2027 연간계획, 5개년 계획표, 3P 바인더, 만다라트, 12주 계획, WOOP, KPT 회고, 독서 기록">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://yoongwangsik.github.io/yunsaem-chek/dream/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="윤샘 나의 꿈">
+<meta property="og:title" content="윤샘 나의 꿈 · 2027 연간·5개년 계획표">
+<meta property="og:description" content="사명·꿈부터 만다라트, 5개년·2027년 목표, 12주 집중 실행, 주간 5색, 독서 검색·기록까지 한 화면에 담은 실천형 계획표입니다.">
+<meta property="og:url" content="https://yoongwangsik.github.io/yunsaem-chek/dream/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="윤샘 나의 꿈 · 2027 연간·5개년 계획표">
+<meta name="twitter:description" content="2027년 연간·5개년 목표와 독서 기록을 한눈에 관리하는 실천형 계획표 앱">
 <style>
   @supports (-webkit-touch-callout: none) {
     input:not([type="checkbox"]):not([type="radio"]):not([type="color"]), select, textarea { font-size: max(16px, 1em) !important; }
@@ -86,7 +99,7 @@
     gap: 2px; min-width: 540px;
   }
   .m-cell {
-    min-height: 44px; padding: 3px; font-size: 11.5px; line-height: 1.2;
+    min-height: 44px; padding: 3px; font-size: 13px; line-height: 1.2;
     text-align: center; background: #0f172a; color: #f8fafc;
     border: 1px solid #475569; border-radius: 4px; resize: none;
   }
@@ -410,7 +423,7 @@
   .help-fold { margin: 0 0 10px; background: #0f172a; border: 1px solid #38bdf866; border-radius: 10px; padding: 0; overflow: hidden; }
   .help-fold summary { list-style: none; cursor: pointer; padding: 8px 12px; font-size: 13px; font-weight: 800; color: #7dd3fc; display: flex; align-items: center; justify-content: space-between; }
   .help-fold summary::-webkit-details-marker { display: none; }
-  .help-fold summary::after { content: '펼치기 ▾'; font-size: 11.5px; color: #94a3b8; }
+  .help-fold summary::after { content: '펼치기 ▾'; font-size: 13px; color: #94a3b8; }
   .help-fold[open] summary::after { content: '접기 ▴'; }
   .help-fold .help-body { padding: 0 12px 10px; font-size: 12.5px; line-height: 1.55; color: #cbd5e1; border-top: 1px dashed #334155; padding-top: 8px; }
 </style>
@@ -425,9 +438,9 @@
       </div>
       <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
         <button type="button" id="zoomOutBtn" style="min-height:28px;padding:0 7px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:12px;font-weight:800;cursor:pointer;">가-</button>
-        <span id="zoomLabel" style="font-size:11.5px;font-weight:800;color:#fde68a;min-width:34px;text-align:center;">100%</span>
+        <span id="zoomLabel" style="font-size:13px;font-weight:800;color:#fde68a;min-width:34px;text-align:center;">100%</span>
         <button type="button" id="zoomInBtn" style="min-height:28px;padding:0 7px;border-radius:8px;border:1px solid #475569;background:#1e293b;color:#f8fafc;font-size:12px;font-weight:800;cursor:pointer;">가+</button>
-        <button type="button" id="topBackupBtn" title="백업 파일 저장(.json)" style="min-height:28px;padding:0 8px;border-radius:8px;border:1px solid #10b981;background:#064e3b;color:#d1fae5;font-size:11.5px;font-weight:800;cursor:pointer;">📥 백업</button>
+        <button type="button" id="topBackupBtn" title="백업 파일 저장(.json)" style="min-height:28px;padding:0 8px;border-radius:8px;border:1px solid #10b981;background:#064e3b;color:#d1fae5;font-size:13px;font-weight:800;cursor:pointer;">📥 백업</button>
         <div class="save-badge" id="saveBadge">자동 저장</div>
       </div>
     </header>
@@ -733,6 +746,21 @@
     </div>
 
     <div class="card">
+      <h2>🔍 책 제목 · 저자 검색 추가</h2>
+      <p class="hint">키워드를 치면 추천 도서 <b>80권</b>과 내 기록에서 바로 찾아요. 없는 책은 한 번 눌러 추가하거나 서점 검색으로 확인하세요!</p>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <input type="search" id="bookSearchInput" placeholder="예: 습관, 돈, 오행, 바인딩, 루이스..." style="flex:1;min-width:0;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid #10b981;background:#0b1220;color:#f8fafc;" />
+        <button type="button" id="bookSearchClearBtn" style="min-height:42px;padding:0 12px;border-radius:10px;border:1.5px solid #334155;background:#1e293b;color:#cbd5e1;font-size:13px;font-weight:800;cursor:pointer;flex-shrink:0;">지우기</button>
+      </div>
+      <div id="bookSearchResults" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
+      <div id="bookStoreLinks" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px;">
+        <a id="storeLinkKyobo" href="https://search.kyobobook.co.kr/search?keyword=" style="display:flex;align-items:center;justify-content:center;min-height:38px;border-radius:9px;border:1.5px solid #334155;background:#0f172a;color:#93c5fd;font-size:12.5px;font-weight:800;text-decoration:none;">교보문고 ↗</a>
+        <a id="storeLinkAladin" href="https://www.aladin.co.kr/search/wsearchresult.aspx?SearchWord=" style="display:flex;align-items:center;justify-content:center;min-height:38px;border-radius:9px;border:1.5px solid #334155;background:#0f172a;color:#fde68a;font-size:12.5px;font-weight:800;text-decoration:none;">알라딘 ↗</a>
+        <a id="storeLinkYes24" href="https://www.yes24.com/Product/Search?domain=ALL&query=" style="display:flex;align-items:center;justify-content:center;min-height:38px;border-radius:9px;border:1.5px solid #334155;background:#0f172a;color:#6ee7b7;font-size:12.5px;font-weight:800;text-decoration:none;">예스24 ↗</a>
+      </div>
+    </div>
+
+    <div class="card">
       <h2>📚 분야별 추천 도서 (인기 순 8개)</h2>
       <p class="hint">분야 버튼을 누르면 대표 추천 도서 3권이 바로 바뀌어 나와요. 담기를 누르면 아래 내 기록으로 들어가요!</p>
       <div id="recGenresWrap" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:10px;"></div>
@@ -764,19 +792,41 @@
     badgeTimer = setTimeout(() => { badge.textContent = '자동 저장'; }, 1200);
   }
 
-  // Tab switching (sessionStorage keeps device tab without touching localStorage)
+  // Tab switching + history back-button support (sessionStorage keeps device tab without touching localStorage)
   const tabBtns = document.querySelectorAll('.tab-btn');
-  function openTab(name) {
+  let currentTabName = 'mission';
+  const tabHistory = [];
+  function applyTabView(name) {
     tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
     const ds = document.getElementById('detailScroll');
     if (ds) ds.scrollTop = 0;
+    currentTabName = name;
     try { sessionStorage.setItem('b3p_tab', name); } catch(e) {}
   }
+  function openTab(name, opts) {
+    if (!document.getElementById('panel-' + name)) return;
+    const fromPop = opts && opts.fromPop;
+    const skipHist = opts && opts.skipHist;
+    if (!fromPop && !skipHist && currentTabName && currentTabName !== name) {
+      tabHistory.push(currentTabName);
+      if (tabHistory.length > 30) tabHistory.shift();
+      try { history.pushState({ b3pTab: name }, '', '#tab-' + name); } catch(e) {}
+    }
+    applyTabView(name);
+  }
+  window.addEventListener('popstate', () => {
+    if (tabHistory.length > 0) {
+      const prev = tabHistory.pop();
+      applyTabView(prev);
+    }
+  });
   tabBtns.forEach(b => b.addEventListener('click', () => openTab(b.dataset.tab)));
   try {
     const t = sessionStorage.getItem('b3p_tab');
-    if (t && document.getElementById('panel-' + t)) openTab(t);
+    const initTab = (t && document.getElementById('panel-' + t)) ? t : 'mission';
+    history.replaceState({ b3pTab: initTab }, '', '#tab-' + initTab);
+    openTab(initTab, { skipHist: true });
   } catch(e) {}
 
   // Build 5-year roadmap
@@ -2166,7 +2216,7 @@
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'btn-del';
-        delBtn.style.cssText = 'min-height:30px;padding:2px 8px;font-size:11.5px;';
+        delBtn.style.cssText = 'min-height:30px;padding:2px 8px;font-size:13px;';
         delBtn.textContent = '삭제';
         delBtn.addEventListener('click', () => {
           saveCustomDailyIds(curDate, getCustomDailyIds(curDate).filter(x => x !== cid));
@@ -2501,6 +2551,192 @@
       });
     }
 
+    // --- 🔍 책 제목·저자 검색 추가 (내장 추천 80권 + 내 목록 + 서점 바로가기) ---
+    const EXTRA_CATALOG = [
+      { genre: '자기계발', title: '그릿 (GRIT)', author: '앤절라 더크워스', reason: '재능보다 끝까지 밀고 나가는 열정과 끈기의 힘.' },
+      { genre: '자기계발', title: '타이탄의 도구들', author: '팀 페리스', reason: '세계 최고 성취가들의 아침 루틴과 실행 습관 모음.' },
+      { genre: '자기계발', title: '데일 카네기 인간관계론', author: '데일 카네기', reason: '상대의 마음을 열고 호감을 얻는 시대를 초월한 대화법.' },
+      { genre: '자기계발', title: '몰입', author: '황농문', reason: '깊이 생각하는 힘으로 문제 해결력과 삶의 만족을 높이는 법.' },
+      { genre: '자기계발', title: '미라클 모닝', author: '할 엘로드', reason: '아침 1시간의 6가지 루틴으로 하루 주도권을 잡는 법.' },
+      { genre: '자기계발', title: '세이노의 가르침', author: '세이노', reason: '피보다 진하게 일하고 삶을 돌파한 현실 조언서.' },
+      { genre: '자기계발', title: '역행자', author: '자청', reason: '본능의 틀을 깨고 경제적 자유와 성장을 설계하는 7단계.' },
+      { genre: '자기계발', title: '아침 5시의 기적', author: '로빈 샤르마', reason: '새벽 시간 집중과 건강 루틴으로 일상을 바꾸는 이야기.' },
+      { genre: '자기계발', title: '7가지 습관', author: '스티븐 코비', reason: '주도성·사명·우선순위·상생으로 완성하는 성공 원칙.' },
+      { genre: '자기계발', title: '원칙 (Principles)', author: '레이 달리오', reason: '인생과 일의 실수를 데이터로 정리해 원칙으로 세우는 법.' },
+      { genre: '자기계발', title: '마흔에 읽는 쇼펜하우어', author: '강용수', reason: '마흔 이후 흔들리지 않는 단단한 내면과 행복 철학.' },
+      { genre: '자기계발', title: '김미경의 마흔 수업', author: '김미경', reason: '다시 시작하는 나이에 방향을 잡고 실천하는 용기.' },
+      { genre: '자기계발', title: '말투가 바뀌면 인생이 바뀐다', author: '김범준', reason: '상대에게 신뢰와 호감을 남기는 한마디의 기술.' },
+      { genre: '자기계발', title: '기브 앤 테이크', author: '애덤 그랜트', reason: '나누고 돕는 사람이 장기적으로 가장 크게 성공하는 원리.' },
+      { genre: '경제·경영', title: '돈의 속성', author: '김승호', reason: '작은 돈을 대하는 태도와 사장·부자가 지키는 4가지 능력.' },
+      { genre: '경제·경영', title: '생각하라 그리고 부자가 되어라', author: '나폴레온 힐', reason: '간절한 목표와 믿음, 실행을 강조한 부의 고전.' },
+      { genre: '경제·경영', title: '부자의 그릇', author: '이즈미 마사토', reason: '돈을 다루는 실력과 신용을 소설 형식으로 쉽게 익히는 책.' },
+      { genre: '경제·경영', title: 'EBS 다큐프라임 자본주의', author: '정지은 · 고희정', reason: '은행·금리·인플레이션의 원리를 한눈에 이해하는 경제 입문.' },
+      { genre: '경제·경영', title: '보도 섀퍼의 돈', author: '보도 섀퍼', reason: '빚 청산부터 자산 관리·투자 마인드까지 실전 로드맵.' },
+      { genre: '경제·경영', title: '장사의 신', author: '우노 다카시', reason: '단골을 만드는 작은 디테일과 진심 어린 접객의 힘.' },
+      { genre: '경제·경영', title: '골목의 전쟁', author: '김영준', reason: '자영업·상권에서 살아남고 선택받는 현실 장사 전략.' },
+      { genre: '경제·경영', title: '제로 투 원', author: '피터 틸', reason: '남과 똑같이 경쟁하지 않고 나만의 독점 가치를 만드는 법.' },
+      { genre: '경제·경영', title: '그들의 머니게임', author: '마이클 루이스', reason: '금융 시장의 심리와 리스크를 생생하게 보여주는 경제 논픽션.' },
+      { genre: '경제·경영', title: '현명한 투자자', author: '벤저민 그레이엄', reason: '투기와 투자를 구분하고 안전마진을 지키는 가치 투자 고전.' },
+      { genre: '경제·경영', title: '전설로 떠나는 월가의 영웅', author: '피터 린치', reason: '일상 속에서 좋은 기업을 발견하는 쉬운 투자 안내서.' },
+      { genre: '건강·한의학', title: '동의보감 (쉽게 읽는)', author: '허준', reason: '병이 오기 전 몸을 다스리는 양생법과 한의학의 기본 원리.' },
+      { genre: '건강·한의학', title: '황제내경 (쉽게 읽는)', author: '편저/해설서', reason: '음양오행과 오장육부, 사계절 건강 관리의 뿌리가 되는 고전.' },
+      { genre: '건강·한의학', title: '체질이 바뀌면 병이 낫는다', author: '이제마/사상체질 입문', reason: '타고난 체질에 맞는 음식과 생활 습관으로 균형 찾기.' },
+      { genre: '건강·한의학', title: '면역 혁명', author: '아보 도오루', reason: '자율신경·체온·스트레스 관리로 자연치유력을 높이는 법.' },
+      { genre: '건강·한의학', title: '내 몸 혁명', author: '박용우', reason: '대사 건강과 지방·근육 균형을 되찾는 단계별 실천 안내.' },
+      { genre: '건강·한의학', title: '장 건강이 뇌를 지배한다', author: '데이비드 펄머터', reason: '장내 미생물과 식단이 면역·염증·기분에 미치는 영향.' },
+      { genre: '건강·한의학', title: '혈당 혁명', author: '제시 인차우스페', reason: '식사 순서·식초·식후 걷기만으로 혈당을 안정시키는 팁.' },
+      { genre: '건강·한의학', title: '저속노화 식사법', author: '정희원', reason: '한국인 밥상에서 노화와 만성염증을 늦추는 실전 식단.' },
+      { genre: '건강·한의학', title: '오래 달리기', author: '무라카미 하루키', reason: '매일 꾸준한 운동과 글쓰기를 이어온 생활 리듬 에세이.' },
+      { genre: '건강·한의학', title: '병 없이 사는 법', author: '신야 히로미', reason: '소화 효소와 바른 식습관으로 장과 혈액을 맑게 지키는 법.' },
+      { genre: '인문학', title: '죽음의 수용소에서', author: '빅터 프랭클', reason: '극한 속에서도 삶의 의미를 찾은 정신과 의사의 증언.' },
+      { genre: '인문학', title: '명상록', author: '마르쿠스 아우렐리우스', reason: '감정에 흔들리지 않고 오늘의 역할에 집중하는 스토아 지혜.' },
+      { genre: '인문학', title: '채근담', author: '홍자성', reason: '사람 사이에서 여유와 중심을 잃지 않는 동양 처세 고전.' },
+      { genre: '인문학', title: '군주론', author: '니콜로 마키아벨리', reason: '현실 정치와 리더십, 사람의 본성을 냉철하게 통찰한 고전.' },
+      { genre: '인문학', title: '코스모스', author: '칼 세이건', reason: '우주의 광활함 속에서 인간의 소중함을 일깨우는 과학 고전.' },
+      { genre: '인문학', title: '어른의 어휘력', author: '유선경', reason: '생각을 정확하고 품격 있게 전달하는 글쓰기·말하기 힘.' },
+      { genre: '인문학', title: '소크라테스 익스프레스', author: '에릭 와이너', reason: '철학자들의 삶과 질문을 여행하듯 즐겁게 읽는 입문서.' },
+      { genre: '소설·문학', title: '달러구트 꿈 백화점', author: '이미예', reason: '잠든 사이 찾아가는 따뜻한 꿈 이야기와 위로.' },
+      { genre: '소설·문학', title: '파친코', author: '이민진', reason: '네 세대를 걸친 가족의 강인한 생명력과 사랑을 그린 장편.' },
+      { genre: '소설·문학', title: '데미안', author: '헤르만 헤세', reason: '껍질을 깨고 자기 자신의 길로 나아가는 성장 고전.' },
+      { genre: '소설·문학', title: '연금술사', author: '파울로 코엘료', reason: '자아의 신화와 꿈을 쫓아 떠나는 양치기의 여정.' },
+      { genre: '소설·문학', title: '모리와 함께한 화요일', author: '미치 앨봄', reason: '삶의 마지막에서 전하는 사랑·용서·감사의 수업.' },
+      { genre: '소설·문학', title: '토지', author: '박경리', reason: '격동의 한국 현대사와 민초들의 삶을 그린 대하소설.' },
+      { genre: '종교·영성', title: '스크루테이프의 편지', author: 'C. S. 루이스', reason: '일상의 유혹과 신앙의 싸움을 기지 있게 꿰뚫은 명저.' },
+      { genre: '종교·영성', title: '내려놓음', author: '이용규', reason: '내 욕심을 내려놓고 맡길 때 열리는 평안과 순종의 삶.' },
+      { genre: '종교·영성', title: '왕의 재정', author: '김미진', reason: '정직한 재정 관리와 나눔, 청지기 정신을 다룬 실전서.' },
+      { genre: '종교·영성', title: '하나님의 열심', author: '박영선', reason: '연약함 속에서도 끝까지 이끌어 가시는 은혜를 묵상하는 책.' },
+      { genre: '종교·영성', title: '기도', author: '팀 켈러', reason: '하나님을 깊이 만나고 마음을 변화시키는 기도의 실제.' },
+      { genre: '역사·사회', title: '사기 (쉽게 읽는)', author: '사마천', reason: '인간 군상과 리더십, 흥망성쇠의 교훈이 담긴 역사 고전.' },
+      { genre: '역사·사회', title: '유시민의 역사의 역사', author: '유시민', reason: '역사를 기록한 사람들과 시선을 따라가는 흥미로운 교양서.' },
+      { genre: '역사·사회', title: '팩트풀니스', author: '한스 로슬링', reason: '편견 대신 실제 숫자로 세상을 정확히 바라보는 힘.' }
+    ];
+    const ALL_CATALOG = [];
+    const seenTitle = new Set();
+    GENRES.forEach(g => g.books.forEach(b => {
+      if (!seenTitle.has(b.title)) {
+        seenTitle.add(b.title);
+        ALL_CATALOG.push({ genre: g.label, title: b.title, author: b.author, reason: b.reason });
+      }
+    }));
+    EXTRA_CATALOG.forEach(b => {
+      if (!seenTitle.has(b.title)) {
+        seenTitle.add(b.title);
+        ALL_CATALOG.push(b);
+      }
+    });
+
+    const searchInp = document.getElementById('bookSearchInput');
+    const clearBtn = document.getElementById('bookSearchClearBtn');
+    const resWrap = document.getElementById('bookSearchResults');
+    const lnkKyobo = document.getElementById('storeLinkKyobo');
+    const lnkAladin = document.getElementById('storeLinkAladin');
+    const lnkYes24 = document.getElementById('storeLinkYes24');
+
+    function updateStoreLinks(q) {
+      const enc = encodeURIComponent(q || '베스트셀러');
+      if (lnkKyobo) lnkKyobo.href = 'https://search.kyobobook.co.kr/search?keyword=' + enc;
+      if (lnkAladin) lnkAladin.href = 'https://www.aladin.co.kr/search/wsearchresult.aspx?SearchWord=' + enc;
+      if (lnkYes24) lnkYes24.href = 'https://www.yes24.com/Product/Search?domain=ALL&query=' + enc;
+    }
+
+    function renderBookSearch() {
+      if (!resWrap) return;
+      const q = (searchInp ? searchInp.value : '').trim();
+      updateStoreLinks(q);
+      resWrap.innerHTML = '';
+      if (!q) {
+        resWrap.innerHTML = `<div style="font-size:12.5px;color:#94a3b8;">추천 도서 <b>${ALL_CATALOG.length}권</b> + 내 목록을 바로 검색해요. 찾는 책이 없으면 아래 서점 버튼으로 확인하세요!</div>`;
+        return;
+      }
+      const ql = q.toLowerCase();
+      const myHits = books.filter(b =>
+        ((b.title || '') + ' ' + (b.author || '') + ' ' + (b.note || '')).toLowerCase().includes(ql)
+      );
+      const catHits = ALL_CATALOG.filter(b =>
+        (b.title + ' ' + b.author + ' ' + b.genre + ' ' + b.reason).toLowerCase().includes(ql)
+      ).slice(0, 12);
+
+      if (myHits.length > 0) {
+        const mh = document.createElement('div');
+        mh.style.cssText = 'font-size:12px;color:#fde68a;font-weight:800;margin-top:2px;';
+        mh.textContent = `내 독서 기록 일치 (${myHits.length}권)`;
+        resWrap.appendChild(mh);
+        myHits.forEach(mb => {
+          const row = document.createElement('div');
+          row.style.cssText = 'background:#1e293b;border:1.5px solid #f59e0b66;border-radius:9px;padding:8px 10px;font-size:13px;color:#fef3c7;';
+          const stTxt = mb.status === 'done' ? '✓ 완독' : (mb.status === 'run' ? '△ 읽는 중' : '○ 읽을 책');
+          row.textContent = `${mb.title || '(제목 없음)'} · ${mb.author || '저자 미상'} (${stTxt})`;
+          resWrap.appendChild(row);
+        });
+      }
+
+      if (catHits.length > 0) {
+        const ch = document.createElement('div');
+        ch.style.cssText = 'font-size:12px;color:#34d399;font-weight:800;margin-top:4px;';
+        ch.textContent = `추천 도서 검색 결과 (${catHits.length}권)`;
+        resWrap.appendChild(ch);
+        catHits.forEach(cb => {
+          const card = document.createElement('div');
+          card.style.cssText = 'background:#0b1220;border:1.5px solid #334155;border-radius:10px;padding:9px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;';
+          const info = document.createElement('div');
+          info.style.cssText = 'min-width:0;flex:1;';
+          info.innerHTML =
+            `<div style="font-size:14.5px;font-weight:900;color:#f8fafc;">${cb.title}</div>` +
+            `<div style="font-size:12px;color:#7dd3fc;font-weight:700;margin-top:1px;">${cb.genre} · ${cb.author}</div>` +
+            `<div style="font-size:12px;color:#cbd5e1;margin-top:2px;line-height:1.35;">${cb.reason}</div>`;
+          const already = books.some(x => x.title === cb.title);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.style.cssText = `min-height:38px;padding:0 10px;border-radius:8px;font-size:12.5px;font-weight:800;cursor:pointer;flex-shrink:0;border:1.5px solid ${already ? '#475569' : '#10b981'};background:${already ? '#1e293b' : '#064e3b'};color:${already ? '#94a3b8' : '#d1fae5'};`;
+          btn.textContent = already ? '담김 ✓' : '+ 담기';
+          btn.addEventListener('click', () => {
+            if (!books.some(x => x.title === cb.title)) {
+              books.push({ id: 'bk' + Date.now(), title: cb.title, author: cb.author, status: '', period: '2027.01 ~', note: '' });
+              saveBooks();
+              renderMyBooks();
+              renderReadingStats();
+              updateStatusTotals();
+              flashSaved();
+              renderBookSearch();
+            }
+          });
+          card.appendChild(info);
+          card.appendChild(btn);
+          resWrap.appendChild(card);
+        });
+      }
+
+      if (catHits.length === 0 && myHits.length === 0) {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'font-size:12.5px;color:#94a3b8;padding:4px 0;';
+        empty.textContent = `내장 추천 목록에 "${q}"와 일치하는 책이 없어요. 바로 추가하거나 아래 서점 버튼으로 저자를 확인해 보세요!`;
+        resWrap.appendChild(empty);
+      }
+
+      // Always offer quick custom add for the searched title
+      const exactExists = books.some(x => (x.title || '').trim() === q);
+      if (!exactExists) {
+        const addQuick = document.createElement('button');
+        addQuick.type = 'button';
+        addQuick.style.cssText = 'width:100%;min-height:40px;margin-top:4px;border-radius:9px;border:1.5px solid #10b981;background:#059669;color:#fff;font-size:13.5px;font-weight:900;cursor:pointer;';
+        addQuick.textContent = `+ "${q}" 내 목록에 바로 추가`;
+        addQuick.addEventListener('click', () => {
+          books.push({ id: 'bk' + Date.now(), title: q, author: '', status: '', period: '2027.01 ~', note: '' });
+          saveBooks();
+          renderMyBooks();
+          renderReadingStats();
+          updateStatusTotals();
+          flashSaved();
+          renderBookSearch();
+        });
+        resWrap.appendChild(addQuick);
+      }
+    }
+
+    if (searchInp) searchInp.addEventListener('input', renderBookSearch);
+    if (clearBtn) clearBtn.addEventListener('click', () => { if (searchInp) searchInp.value = ''; renderBookSearch(); });
+    renderBookSearch();
+
     renderGenreButtons();
     renderRecBooks();
     renderMyBooks();
@@ -2536,9 +2772,9 @@
     function progressHtml(st) {
       return (
         `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px;">` +
-        `<span class="qstat-wait" style="font-size:11.5px;">○ 대기 ${st.wait}</span>` +
-        `<span class="qstat-tri" style="font-size:11.5px;">△ 실행중 ${st.run}</span>` +
-        `<span class="qstat-chk" style="font-size:11.5px;">✓ 완성 ${st.done}</span>` +
+        `<span class="qstat-wait" style="font-size:13px;">○ 대기 ${st.wait}</span>` +
+        `<span class="qstat-tri" style="font-size:13px;">△ 실행중 ${st.run}</span>` +
+        `<span class="qstat-chk" style="font-size:13px;">✓ 완성 ${st.done}</span>` +
         `<span style="margin-left:auto;font-size:13px;font-weight:900;color:#34d399;">${st.pct}%</span></div>` +
         `<div style="background:#0f172a;border-radius:99px;height:8px;overflow:hidden;margin-bottom:6px;">` +
         `<div style="width:${st.pct}%;background:#10b981;height:100%;transition:width .2s;"></div></div>`
@@ -2652,7 +2888,7 @@
         hdr.innerHTML =
           `<div style="flex:1;min-width:140px;">` +
           `<div style="font-size:14px;font-weight:900;color:#f8fafc;">${sp.label}</div>` +
-          `<div style="font-size:11.5px;color:#94a3b8;">${sp.date} · 전체 <b style="color:#34d399;">${sp.pct}%</b> (✓ ${sp.done} / △ ${sp.run} / ○ ${sp.wait})</div>` +
+          `<div style="font-size:13px;color:#94a3b8;">${sp.date} · 전체 <b style="color:#34d399;">${sp.pct}%</b> (✓ ${sp.done} / △ ${sp.run} / ○ ${sp.wait})</div>` +
           `</div>`;
         const viewBtn = document.createElement('button');
         viewBtn.type = 'button';

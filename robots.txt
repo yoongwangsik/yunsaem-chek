@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://yoongwangsik.github.io/yunsaem-chek/sitemap.xml
