@@ -382,6 +382,7 @@
         <button class="chip" data-ssub="펌">펌</button>
         <button class="chip" data-ssub="노인">노인(어르신)</button>
         <button class="chip" data-ssub="어린이">어린이</button>
+        <button class="chip" data-ssub="염색">염색</button>
       </div>
       <div class="style-grid" id="styleGrid"></div>
       <div class="sec-editor" id="ed-style">
@@ -1084,6 +1085,12 @@
     }
     const grid = document.getElementById('styleGrid');
     const items = STYLES.filter(s => {
+      if (showSub && currentStyleSub === '염색') {
+        const isCol = (s.svc === 'col_full' || s.svc === 'col_root' || /염색|컬러|토닝|투톤|옴브레|발레아쥬|솜브레|하이라이트/.test(s.title || ''));
+        if (s.scat === currentStyleCat && isCol) return true;
+        if (s.scat === '컬러') return currentStyleCat === '남성' ? (s.sub === '남성') : (s.sub !== '남성');
+        return false;
+      }
       if (currentStyleCat !== '전체' && s.scat !== currentStyleCat) return false;
       if (showSub && currentStyleSub !== '전체' && (s.sub || '성인') !== currentStyleSub) return false;
       return true;
