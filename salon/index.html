@@ -826,16 +826,35 @@
     });
   });
 
-  // Tabs
+  // Tabs + Android/Samsung Back button history (이전 탭 이동 & 사진 팝업 먼저 닫기)
   const tabBtns = document.querySelectorAll('.tab-btn');
-  function openTab(t) {
+  let activeTabName = 'book';
+  let hsFromPop = false;
+  try { history.replaceState({ hsTab: 'book', hsGal: false }, ''); } catch (e) {}
+  function openTab(t, skipHist) {
+    const changed = (t !== activeTabName);
+    activeTabName = t;
     tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === t));
     document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + t));
     if (t === 'book') renderSlots();
     if (t === 'admin') renderAdmin();
     if (t === 'inv') renderInventory();
+    if (changed && !skipHist && !hsFromPop) {
+      try { history.pushState({ hsTab: t, hsGal: false }, ''); } catch (e) {}
+    }
   }
   tabBtns.forEach(b => b.addEventListener('click', () => openTab(b.dataset.tab)));
+  window.addEventListener('popstate', (ev) => {
+    const gm = document.getElementById('galModal');
+    if (gm && gm.classList.contains('open')) {
+      gm.classList.remove('open');
+      return;
+    }
+    const targetTab = (ev.state && ev.state.hsTab) ? ev.state.hsTab : 'book';
+    hsFromPop = true;
+    openTab(targetTab, true);
+    hsFromPop = false;
+  });
 
   // Populate service & designer selects dynamically
   const bService = document.getElementById('b_service');
@@ -1090,6 +1109,7 @@
     document.getElementById('galDesc').textContent = `${st.desc}${svc ? ' · ' + svc.price.toLocaleString() + '원 / ' + svc.min + '분' : ''}`;
     renderGalSlide();
     galModal.classList.add('open');
+    try { history.pushState({ hsTab: activeTabName, hsGal: true }, ''); } catch (e) {}
   }
   document.getElementById('galCloseBtn').addEventListener('click', () => galModal.classList.remove('open'));
   galModal.addEventListener('click', e => { if (e.target === galModal) galModal.classList.remove('open'); });
