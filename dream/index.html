@@ -959,7 +959,7 @@
   function buildTriGroup(storageKey, onChange) {
     const grp = document.createElement('div');
     grp.className = 'chk-tri-group';
-    grp.style.flexShrink = '0';
+    grp.style.cssText = 'flex:0 0 108px;width:108px;display:grid;grid-template-columns:repeat(3,1fr);';
     let curSt = '';
     try { curSt = localStorage.getItem(storageKey) || ''; } catch(e) {}
     const opts = [
@@ -998,7 +998,7 @@
   const w12Table = document.getElementById('w12Table');
   w12Table.style.width = '100%';
   w12Table.style.minWidth = '0';
-  w12Table.innerHTML = '<thead><tr><th style="text-align:left;">핵심 행동 (숫자 지표)</th><th style="width:118px;text-align:center;">○ · △ · ✓</th></tr></thead><tbody id="w12TriBody"></tbody>';
+  w12Table.innerHTML = '<thead><tr><th style="text-align:left;padding:6px 6px 6px 10px;">핵심 행동 (숫자 지표)</th><th style="width:118px;text-align:center;padding:6px 10px 6px 0;">○ · △ · ✓</th></tr></thead><tbody id="w12TriBody"></tbody>';
   const w12TriBody = document.getElementById('w12TriBody');
 
   function calcW12Score() {
@@ -1020,7 +1020,7 @@
   for (let r = 0; r < 6; r++) {
     const tr = document.createElement('tr');
     const tdTxt = document.createElement('td');
-    tdTxt.style.padding = '5px 6px';
+    tdTxt.style.padding = '3px 6px 3px 10px';
     const inp = document.createElement('input');
     inp.type = 'text';
     inp.dataset.k = `b3p_w12_lbl_${r}`;
@@ -1028,7 +1028,7 @@
     inp.style.cssText = 'width:100%;min-height:38px;font-size:13px;padding:6px 8px;';
     tdTxt.appendChild(inp);
     const tdSt = document.createElement('td');
-    tdSt.style.cssText = 'padding:5px 4px;text-align:center;vertical-align:middle;';
+    tdSt.style.cssText = 'padding:3px 10px 3px 0;width:118px;text-align:right;vertical-align:middle;';
     tdSt.appendChild(buildTriGroup(`b3p_w12_st_${r}`, calcW12Score));
     tr.appendChild(tdTxt);
     tr.appendChild(tdSt);
@@ -1064,7 +1064,7 @@
     box.appendChild(hdr);
     wpFields.forEach(([fk, ph]) => {
       const row = document.createElement('div');
-      row.style.cssText = 'display:flex;align-items:center;gap:6px;margin-bottom:6px;';
+      row.style.cssText = 'display:flex;align-items:center;gap:6px;margin-bottom:6px;width:100%;';
       const inp = document.createElement('input');
       inp.type = 'text';
       inp.dataset.k = `b3p_wp_${id}_${fk}`;
