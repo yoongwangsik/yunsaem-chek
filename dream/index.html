@@ -541,7 +541,7 @@
     </div>
     <div class="card">
       <h2>일간 실천 루틴 & 12주 점수판 (85% 성공)</h2>
-      <p class="hint">2027 시즌(월요일 시작): C1 1/4~3/28 · C2 4/5~6/27 · C3 7/5~9/26 · C4 10/4~12/26 · 칸을 눌러 ✓ 체크하면 달성률이 자동 계산돼요!</p>
+      <p class="hint">오른쪽 <b>○ 대기 · △ 실행중 · ✓ 완성</b> 버튼으로 오늘·이번 주 실천 상태를 한 번에 체크하세요!</p>
       <div style="margin-bottom:8px;">전체 달성률: <span class="score-pill" id="w12ScoreBadge">0%</span> <span style="font-size:12.5px;color:var(--muted);">(85% 이상 = 성공!)</span></div>
       <div class="week-scroll">
         <table class="wk12-table" id="w12Table"></table>
@@ -954,62 +954,115 @@
   }
   }
 
-  // Build 12-Week Year 85% tracker (6 core habits x 12 weeks)
-  const w12Table = document.getElementById('w12Table');
-  let w12Html = '<thead><tr><th style="min-width:150px;">핵심 행동 (숫자 지표)</th>' +
-    Array.from({length:12}, (_,i)=>`<th>W${i+1}</th>`).join('') + '</tr></thead><tbody>';
-  for (let r = 0; r < 6; r++) {
-    w12Html += `<tr><td><input type="text" data-k="b3p_w12_lbl_${r}" placeholder="${r+1}. 예: 주 3회 걷기" style="min-height:32px;font-size:12.5px;padding:4px 6px;"></td>`;
-    for (let w = 1; w <= 12; w++) {
-      w12Html += `<td class="wk12-chk" data-w12="b3p_w12_${r}_${w}"></td>`;
+  // Reusable 3-state [ ○ | △ | ✓ ] button group
+  function buildTriGroup(storageKey, onChange) {
+    const grp = document.createElement('div');
+    grp.className = 'chk-tri-group';
+    grp.style.flexShrink = '0';
+    let curSt = '';
+    try { curSt = localStorage.getItem(storageKey) || ''; } catch(e) {}
+    const opts = [
+      ['', '○', 'active-wait', '대기'],
+      ['run', '△', 'active-run', '실행중'],
+      ['done', '✓', 'active-done', '완성']
+    ];
+    const btns = [];
+    function paint() {
+      grp.dataset.st = curSt;
+      opts.forEach(([v, , cls], oi) => {
+        btns[oi].className = 'chk-cbtn' + (curSt === v ? ' ' + cls : '');
+      });
     }
-    w12Html += '</tr>';
+    opts.forEach(([v, sym, , ttl]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chk-cbtn';
+      b.textContent = sym;
+      b.title = ttl;
+      b.addEventListener('click', () => {
+        curSt = v;
+        try { localStorage.setItem(storageKey, curSt); } catch(e) {}
+        paint();
+        if (onChange) onChange(curSt);
+        flashSaved();
+      });
+      btns.push(b);
+      grp.appendChild(b);
+    });
+    paint();
+    return grp;
   }
-  w12Html += '</tbody>';
-  w12Table.innerHTML = w12Html;
+
+  // Build Daily / 12-Week core habits tracker with [ ○ | △ | ✓ ]
+  const w12Table = document.getElementById('w12Table');
+  w12Table.style.width = '100%';
+  w12Table.style.minWidth = '0';
+  w12Table.innerHTML = '<thead><tr><th style="text-align:left;">핵심 행동 (숫자 지표)</th><th style="width:118px;text-align:center;">○ · △ · ✓</th></tr></thead><tbody id="w12TriBody"></tbody>';
+  const w12TriBody = document.getElementById('w12TriBody');
 
   function calcW12Score() {
-    const all = document.querySelectorAll('.wk12-chk');
-    let done = 0;
-    all.forEach(td => { if (td.classList.contains('on')) done++; });
-    const pct = all.length ? Math.round((done / all.length) * 100) : 0;
+    let done = 0, run = 0;
+    const total = 6;
+    for (let r = 0; r < total; r++) {
+      let st = '';
+      try { st = localStorage.getItem(`b3p_w12_st_${r}`) || ''; } catch(e) {}
+      if (st === 'done') done++;
+      else if (st === 'run') run++;
+    }
+    const pct = Math.round((done / total) * 100);
     const badgeEl = document.getElementById('w12ScoreBadge');
-    badgeEl.textContent = `${pct}% (${done}/${all.length})`;
-    badgeEl.classList.toggle('score-ok', pct >= 85);
+    if (badgeEl) {
+      badgeEl.textContent = `${pct}% (✓ ${done} · △ ${run} / ${total})`;
+      badgeEl.classList.toggle('score-ok', pct >= 85);
+    }
   }
-  document.querySelectorAll('.wk12-chk').forEach(td => {
-    const k = td.dataset.w12;
-    try {
-      if (localStorage.getItem(k) === '1') { td.classList.add('on'); td.textContent = '✓'; }
-    } catch(e) {}
-    td.addEventListener('click', () => {
-      const next = !td.classList.contains('on');
-      td.classList.toggle('on', next);
-      td.textContent = next ? '✓' : '';
-      try { if (next) localStorage.setItem(k, '1'); else localStorage.removeItem(k); } catch(e) {}
-      calcW12Score();
-      flashSaved();
-    });
-  });
+  for (let r = 0; r < 6; r++) {
+    const tr = document.createElement('tr');
+    const tdTxt = document.createElement('td');
+    tdTxt.style.padding = '5px 6px';
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.dataset.k = `b3p_w12_lbl_${r}`;
+    inp.placeholder = `${r + 1}. 예: 주 3회 걷기`;
+    inp.style.cssText = 'width:100%;min-height:38px;font-size:13px;padding:6px 8px;';
+    tdTxt.appendChild(inp);
+    const tdSt = document.createElement('td');
+    tdSt.style.cssText = 'padding:5px 4px;text-align:center;vertical-align:middle;';
+    tdSt.appendChild(buildTriGroup(`b3p_w12_st_${r}`, calcW12Score));
+    tr.appendChild(tdTxt);
+    tr.appendChild(tdSt);
+    w12TriBody.appendChild(tr);
+  }
   calcW12Score();
 
-  // Build WOOP wrap
+  // Build WOOP wrap with [ ○ | △ | ✓ ] on every row
   const woopWrap = document.getElementById('woopWrap');
+  const wpFields = [
+    ['w', 'Wish · 숫자 지표 (예: 주 3회 40분 걷기)'],
+    ['o', 'Outcome (이뤘을 때 좋은 모습)'],
+    ['ob', 'Obstacle (날 막을 방해 1가지)'],
+    ['p', 'Plan (만약 ~하면 → ~한다)']
+  ];
   [['biz','일 · 사업'], ['hlt','건강 · 체력'], ['dev','자기계발'], ['fam','가정 · 관계'], ['fth','신앙 · 봉사']].forEach(([id, lbl]) => {
     const box = document.createElement('div');
-    box.style.cssText = 'background:#0b1220;border:1px solid #334155;border-radius:10px;padding:10px;margin-bottom:8px;';
-    box.innerHTML = `
-      <div class="fld-row" style="margin-bottom:6px;">
-        <div style="font-size:14px;font-weight:800;color:#6ee7b7;">${lbl}</div>
-        <button type="button" class="st-toggle" data-stkey="wp_${id}">○ 대기</button>
-      </div>
-      <div class="grid-2">
-        <input type="text" data-k="b3p_wp_${id}_w" placeholder="Wish · 숫자 지표 (예: 주 3회 40분 걷기)">
-        <input type="text" data-k="b3p_wp_${id}_o" placeholder="Outcome (이뤘을 때 좋은 모습)">
-        <input type="text" data-k="b3p_wp_${id}_ob" placeholder="Obstacle (날 막을 방해 1가지)">
-        <input type="text" data-k="b3p_wp_${id}_p" placeholder="Plan (만약 ~하면 → ~한다)">
-      </div>
-    `;
+    box.style.cssText = 'background:#0b1220;border:1px solid #334155;border-radius:10px;padding:10px;margin-bottom:10px;';
+    const hdr = document.createElement('div');
+    hdr.className = 'fld-row';
+    hdr.style.marginBottom = '8px';
+    hdr.innerHTML = `<div style="font-size:14px;font-weight:800;color:#6ee7b7;">${lbl}</div><button type="button" class="st-toggle" data-stkey="wp_${id}">○ 대기</button>`;
+    box.appendChild(hdr);
+    wpFields.forEach(([fk, ph]) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:6px;margin-bottom:6px;';
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.dataset.k = `b3p_wp_${id}_${fk}`;
+      inp.placeholder = ph;
+      inp.style.cssText = 'flex:1;min-width:0;min-height:38px;font-size:13px;padding:6px 8px;';
+      row.appendChild(inp);
+      row.appendChild(buildTriGroup(`b3p_st_wp_${id}_${fk}`));
+      box.appendChild(row);
+    });
     woopWrap.appendChild(box);
   });
 
