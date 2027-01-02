@@ -1717,14 +1717,6 @@
       eduList.appendChild(row);
     });
   }
-  document.getElementById('addEduBtn').addEventListener('click', () => {
-    const ids = getEduIds();
-    ids.push('e' + Date.now());
-    saveEduIds(ids);
-    renderEdu();
-    flashSaved();
-  });
-  renderEdu();
 
   // --- World-famous action quotes ---
   const QUOTES = [
