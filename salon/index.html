@@ -824,17 +824,27 @@
     const dateVal = bDate.value || today;
     const desVal = bDesigner.value || '';
     const checkSpecific = desVal && !desVal.includes('지명 없음');
-    const bookedTimes = new Set(
-      bookings.filter(b => b.date === dateVal && b.status !== '취소' && b.status !== '노쇼' && (!checkSpecific || b.designer === desVal)).map(b => b.time)
-    );
+    const activeDesigners = (typeof DESIGNERS !== 'undefined' ? DESIGNERS : []).filter(d => d && !d.includes('지명 없음'));
+    const totalCap = Math.max(1, activeDesigners.length || 5);
+    const activeBks = bookings.filter(b => b.date === dateVal && b.status !== '취소' && b.status !== '노쇼');
     const grid = document.getElementById('slotGrid');
     grid.innerHTML = '';
     TIME_SLOTS.forEach(t => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      const isBooked = bookedTimes.has(t);
+      const atT = activeBks.filter(b => b.time === t);
+      let isBooked = false;
+      let label = t;
+      if (checkSpecific) {
+        isBooked = atT.some(b => b.designer === desVal);
+        label = isBooked ? `${t} 마감` : t;
+      } else {
+        const remain = Math.max(0, totalCap - atT.length);
+        isBooked = remain <= 0;
+        label = isBooked ? `${t} 마감` : `${t} (${remain}명 가능)`;
+      }
       btn.className = 'slot-btn' + (isBooked ? ' booked' : '') + (selectedTime === t && !isBooked ? ' selected' : '');
-      btn.textContent = isBooked ? `${t} 마감` : t;
+      btn.textContent = label;
       btn.disabled = isBooked;
       btn.addEventListener('click', () => {
         selectedTime = t;
@@ -852,11 +862,18 @@
     const name = document.getElementById('b_name').value.trim();
     const phone = bPhone.value.trim();
     const memo = document.getElementById('b_memo').value.trim();
-    const designer = document.getElementById('b_designer').value;
+    let designer = document.getElementById('b_designer').value;
     const toast = document.getElementById('bookToast');
 
     if (!selectedTime) { toast.textContent = '먼저 예약 가능한 시간표 버튼을 눌러 주세요!'; toast.classList.add('show'); return; }
     if (!name) { toast.textContent = '고객 이름을 입력해 주세요!'; toast.classList.add('show'); return; }
+
+    if (!designer || designer.includes('지명 없음')) {
+      const activeDesigners = (typeof DESIGNERS !== 'undefined' ? DESIGNERS : []).filter(d => d && !d.includes('지명 없음'));
+      const busy = new Set(bookings.filter(b => b.date === dateVal && b.time === selectedTime && b.status !== '취소' && b.status !== '노쇼').map(b => b.designer));
+      const freeDes = activeDesigners.find(d => !busy.has(d));
+      if (freeDes) designer = freeDes;
+    }
 
     const rec = {
       id: 'bk' + Date.now(),
